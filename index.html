@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مقرر الذكاء الاصطناعي — كلود Claude | ملف تفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1a2456;
+  --navy-2:#26346f;
+  --navy-soft:#3d4a86;
+  --gold:#d4af37;
+  --gold-soft:#f0dfa8;
+  --paper:#fbf6ea;
+  --paper-2:#f4ecd9;
+  --ink:#22262f;
+  --ink-soft:#5a6070;
+  --line:#ded2b6;
+  --br-blue:#2f6fb0;
+  --br-green:#2e8b6a;
+  --br-orange:#d98324;
+  --br-purple:#7b52a8;
+  --br-red:#b8352c;
+  --ok:#1f7a5a;
+  --bad:#b03b32;
+  --shadow:0 2px 0 rgba(26,36,86,.06), 0 10px 30px -18px rgba(26,36,86,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:'Cairo',system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 90% -10%, #22307a 0%, transparent 60%),
+    linear-gradient(180deg,#141c45 0%, #10152f 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{line-height:1.5;margin:0}
+p{margin:0 0 .8rem}
+a{color:var(--navy-2)}
+
+/* ====== SHELL ====== */
+.shell{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+
+/* ====== HERO ====== */
+.hero{
+  position:relative;
+  margin:26px 0 0;
+  padding:46px 38px 40px;
+  border-radius:22px;
+  background:linear-gradient(135deg,#1a2456 0%, #2b3a7d 55%, #1a2456 100%);
+  border:1px solid rgba(212,175,55,.35);
+  overflow:hidden;
+  box-shadow:0 30px 70px -35px rgba(0,0,0,.8);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(212,175,55,.07) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(212,175,55,.07) 0 1px, transparent 1px 46px);
+  mask-image:radial-gradient(circle at 80% 20%, #000 0%, transparent 70%);
+}
+.hero-mark{
+  position:absolute;left:34px;top:34px;width:96px;height:96px;border-radius:50%;
+  border:2px solid rgba(212,175,55,.5);display:grid;place-items:center;
+  font-family:'Amiri',serif;font-size:2.6rem;color:var(--gold);
+  background:rgba(255,255,255,.03);
+}
+.hero h1{
+  font-family:'Amiri',serif;font-weight:700;color:#fff;
+  font-size:clamp(2rem,4.4vw,3.2rem);position:relative;letter-spacing:.5px;
+}
+.hero h1 span{color:var(--gold)}
+.hero .sub{position:relative;color:#c9d2f2;font-size:1.05rem;max-width:62ch;margin-top:10px}
+.hero-meta{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{
+  background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.4);
+  color:#f2e6c4;padding:6px 14px;border-radius:999px;font-size:.85rem;
+}
+.chip b{color:#fff;font-weight:600}
+
+/* ====== TABS ====== */
+.tabbar{
+  position:sticky;top:0;z-index:60;margin:22px 0 0;
+  display:flex;flex-wrap:wrap;gap:8px;padding:10px;
+  background:rgba(16,21,47,.92);backdrop-filter:blur(10px);
+  border:1px solid rgba(212,175,55,.28);border-radius:16px;
+}
+.tabbar button{
+  font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer;
+  color:#c2cbea;background:transparent;border:1px solid transparent;
+  padding:9px 18px;border-radius:11px;transition:.18s;
+}
+.tabbar button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tabbar button[aria-selected="true"]{
+  background:var(--gold);color:#1a2456;border-color:var(--gold);
+}
+.tabbar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ====== PAPER SHEET ====== */
+.sheet{
+  display:none;margin-top:20px;background:var(--paper);
+  border-radius:18px;border:1px solid var(--line);
+  box-shadow:0 40px 80px -50px #000;overflow:hidden;
+}
+.sheet.on{display:block;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sheet-inner{padding:34px 38px 48px}
+@media(max-width:640px){.sheet-inner{padding:22px 16px 34px}.hero{padding:34px 20px}.hero-mark{display:none}}
+
+.week-flag{
+  display:inline-block;background:var(--navy);color:#fff;font-size:.82rem;
+  padding:5px 18px;border-radius:6px;margin-bottom:14px;
+}
+.sheet h2.title{
+  font-family:'Amiri',serif;font-size:2.1rem;color:var(--br-red);
+  border-bottom:3px solid var(--gold);display:inline-block;padding-bottom:6px;margin-bottom:8px;
+}
+.lede{color:var(--ink-soft);max-width:80ch;margin-bottom:26px}
+mark.hl{background:linear-gradient(transparent 58%, #ffe9a8 58%);padding:0 3px;color:inherit}
+mark.hl2{background:linear-gradient(transparent 58%, #cfe6ff 58%);padding:0 3px;color:inherit}
+
+/* section head */
+.sec{margin:38px 0 0}
+.sec-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sec-n{
+  width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;
+  font-weight:700;color:#fff;background:var(--navy);font-size:1rem;
+}
+.sec-h h3{font-family:'Amiri',serif;font-size:1.5rem;color:var(--navy)}
+.sec-h .rule{flex:1;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+
+/* bullets */
+ul.ticks{list-style:none;padding:0;margin:0}
+ul.ticks li{position:relative;padding:6px 34px 6px 0;border-bottom:1px dashed #e2d8bf}
+ul.ticks li:last-child{border-bottom:0}
+ul.ticks li::before{
+  content:"✔";position:absolute;right:0;top:8px;color:var(--br-green);font-size:.95rem;
+}
+
+/* callouts */
+.note{
+  border-radius:12px;padding:16px 18px;margin:18px 0;border:1px solid;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.note .ic{font-size:1.3rem;line-height:1}
+.note.tip{background:#eaf6ef;border-color:#b6ddc7;color:#17513c}
+.note.warn{background:#fdeeea;border-color:#f0bfb3;color:#8c2f22}
+.note.rule{background:#eef3fd;border-color:#bfcdf0;color:#1f2f6b}
+.note b{display:block;margin-bottom:2px}
+
+/* cards grid */
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:860px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}}
+@media(max-width:460px){.g4{grid-template-columns:1fr}}
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:var(--shadow);
+}
+.card .ic{font-size:1.7rem;display:block;margin-bottom:6px}
+.card h4{font-size:1.02rem;color:var(--navy);margin-bottom:4px}
+.card p{font-size:.9rem;color:var(--ink-soft);margin:0}
+.card.b-blue{border-top:4px solid var(--br-blue)}
+.card.b-green{border-top:4px solid var(--br-green)}
+.card.b-orange{border-top:4px solid var(--br-orange)}
+.card.b-purple{border-top:4px solid var(--br-purple)}
+
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.pipe .st{
+  background:#fff;border:1.5px solid var(--br-blue);color:var(--navy);
+  border-radius:10px;padding:8px 16px;font-weight:600;font-size:.92rem;
+}
+.pipe .ar{color:var(--gold);font-weight:700}
+
+/* tree */
+.tree{margin:22px 0 6px;text-align:center}
+.tree .root{
+  display:inline-block;background:var(--br-red);color:#fff;border-radius:14px;
+  padding:14px 34px;font-family:'Amiri',serif;font-size:1.5rem;box-shadow:var(--shadow);
+}
+.tree .root small{display:block;font-family:'Cairo';font-size:.75rem;opacity:.85;letter-spacing:1px}
+.trunk{width:6px;height:44px;background:#8a6b3f;margin:0 auto;border-radius:3px}
+.branches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+@media(max-width:860px){.branches{grid-template-columns:repeat(2,1fr)}}
+.branch{
+  border-radius:14px;padding:14px 10px;background:#fff;font-weight:600;color:var(--navy);
+  border:2px solid;position:relative;
+}
+.branch small{display:block;font-weight:400;font-size:.8rem;color:var(--ink-soft)}
+.branch::before{content:"";position:absolute;top:-24px;right:50%;width:2px;height:24px;background:#8a6b3f}
+.b1{border-color:var(--br-blue)} .b2{border-color:var(--br-green)}
+.b3{border-color:var(--br-orange)} .b4{border-color:var(--br-purple)}
+
+/* mind map list */
+.map{border-right:3px solid var(--gold);padding-right:16px;margin:10px 0}
+.map .node{font-weight:700;color:var(--navy);margin-top:12px}
+.map .leafs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.leaf{
+  background:#fff;border:1px solid #cfd8ee;color:var(--navy-2);
+  border-radius:8px;padding:5px 12px;font-size:.86rem;
+}
+.leaf.dash{border-style:dashed;color:var(--ink-soft)}
+
+/* device mock */
+.mock{
+  background:#12172c;border-radius:16px;padding:14px;color:#e7ecff;
+  border:1px solid #2c3660;box-shadow:var(--shadow);
+}
+.mock .bar{
+  text-align:left;font-family:'Amiri',serif;font-size:1.2rem;color:#fff;
+  padding:6px 10px 12px;border-bottom:1px solid #2c3660;margin-bottom:8px;
+}
+.mock .row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:9px;margin-bottom:6px;background:#1a2140;
+}
+.mock .row.sel{background:#28315c;border:1px solid var(--gold)}
+.mock .row .lbl{font-family:'Cairo';letter-spacing:.3px}
+.mock .row .lbl small{display:block;font-size:.72rem;color:#98a4cf}
+.mock .num{
+  width:24px;height:24px;flex:none;border-radius:50%;background:var(--br-red);
+  color:#fff;display:grid;place-items:center;font-size:.8rem;
+}
+.legend{list-style:none;padding:0;margin:0}
+.legend li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #e2d8bf;font-size:.92rem}
+.legend li:last-child{border:0}
+.legend .n{
+  width:22px;height:22px;flex:none;border-radius:50%;background:var(--br-red);color:#fff;
+  display:grid;place-items:center;font-size:.75rem;margin-top:4px;
+}
+.legend b{color:var(--navy)}
+
+/* toggle mock */
+.tg{width:38px;height:21px;border-radius:999px;background:#2e7d5b;position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff}
+.tg.off{background:#4a5378}
+.tg.off::after{left:auto;right:3px}
+
+/* try-it box */
+.tryit{
+  border:2px dashed var(--br-purple);border-radius:14px;padding:16px 18px;margin:18px 0;
+  background:#faf5ff;
+}
+.tryit h5{color:var(--br-purple);font-size:1.05rem;margin:0 0 10px;font-family:'Amiri',serif}
+.tryit .line{display:flex;gap:10px;margin-bottom:8px;font-size:.93rem}
+.tag{
+  flex:none;height:fit-content;border-radius:6px;padding:2px 12px;font-size:.78rem;color:#fff;font-weight:600;
+}
+.tag.do{background:var(--navy)} .tag.see{background:var(--br-green)}
+
+/* table */
+table.tbl{width:100%;border-collapse:collapse;margin:14px 0;background:#fff;font-size:.92rem}
+table.tbl th,table.tbl td{border:1px solid var(--line);padding:10px 12px;text-align:right;vertical-align:top}
+table.tbl th{background:var(--navy);color:#fff;font-weight:600}
+table.tbl tr:nth-child(even) td{background:#faf6ec}
+
+/* glossary */
+.gloss{display:grid;gap:0}
+.gloss .row{display:grid;grid-template-columns:230px 1fr;gap:14px;padding:11px 0;border-bottom:1px dashed #ddd0b2}
+.gloss .row:last-child{border:0}
+.gloss .t{font-weight:700;color:var(--navy)}
+.gloss .t em{font-style:normal;color:var(--br-orange);font-family:'Cairo';font-size:.85rem;display:block}
+@media(max-width:640px){.gloss .row{grid-template-columns:1fr;gap:2px}}
+
+/* scenario blocks */
+.case{
+  background:#fff;border:1px solid var(--line);border-right:6px solid var(--br-orange);
+  border-radius:12px;padding:18px;margin:16px 0;box-shadow:var(--shadow);
+}
+.case .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.case .lvl{font-size:.75rem;color:#fff;background:var(--br-green);border-radius:5px;padding:2px 12px}
+.case .lvl.mid{background:var(--br-orange)} .case .lvl.hard{background:var(--br-purple)}
+.case h4{font-family:'Amiri',serif;font-size:1.25rem;color:var(--navy)}
+.case .situ{background:#fdf8ec;border-radius:8px;padding:10px 12px;font-size:.93rem;margin-bottom:10px}
+.case ol{margin:0;padding-right:20px;font-size:.93rem}
+.case .out{
+  margin-top:12px;background:#eef7f1;border:1px solid #c2e0cf;border-radius:8px;
+  padding:10px 12px;font-size:.92rem;color:#17513c;
+}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tool{background:#eef1fa;border:1px solid #ccd4ee;border-radius:999px;padding:3px 12px;font-size:.78rem;color:var(--navy-2)}
+
+/* homework */
+.hw{background:#fff;border:1px solid #f0d9b8;border-radius:12px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.hw .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.hw .idx{width:26px;height:26px;border-radius:50%;background:var(--br-orange);color:#fff;display:grid;place-items:center;font-size:.85rem;flex:none}
+.hw h4{font-size:1.05rem;color:var(--navy)}
+.hw .deliver{margin-top:10px;font-size:.88rem;background:#fdf5e6;border-radius:8px;padding:8px 12px}
+.hw .deliver b{color:var(--br-orange)}
+
+/* ====== QUIZ ====== */
+.subtabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
+.subtabs button{
+  font-family:inherit;font-weight:600;font-size:.9rem;cursor:pointer;
+  border:1.5px solid var(--navy);background:#fff;color:var(--navy);
+  padding:7px 18px;border-radius:999px;transition:.15s;
+}
+.subtabs button[aria-selected="true"]{background:var(--navy);color:#fff}
+.qpane{display:none}
+.qpane.on{display:block}
+.scorebar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--navy);color:#fff;border-radius:12px;padding:12px 18px;margin-bottom:18px;
+}
+.scorebar .big{font-size:1.5rem;font-weight:700;color:var(--gold)}
+.scorebar .track{flex:1;min-width:160px;height:9px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.scorebar .fill{height:100%;width:0;background:var(--gold);transition:width .5s}
+.btn{
+  font-family:inherit;font-weight:600;font-size:.88rem;cursor:pointer;border-radius:9px;
+  padding:8px 18px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;transition:.15s;
+}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1a2456}
+.btn.small{padding:5px 13px;font-size:.8rem}
+.btn:focus-visible{outline:2px solid var(--br-orange);outline-offset:2px}
+
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.q .qh{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.q .qn{width:28px;height:28px;flex:none;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:.85rem}
+.q .qt{font-weight:600;color:var(--ink);flex:1}
+.q .wk{font-size:.72rem;background:#eef1fa;color:var(--navy-2);border:1px solid #ccd4ee;border-radius:999px;padding:2px 10px;flex:none}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;border:1.5px solid #e0d7c0;border-radius:10px;
+  padding:9px 13px;cursor:pointer;background:#fdfaf3;transition:.15s;font-size:.94rem;
+}
+.opt:hover{border-color:var(--navy-soft);background:#fff}
+.opt input{margin-top:7px;accent-color:var(--navy)}
+.opt.pick{border-color:var(--navy);background:#eef1fa}
+.opt.right{border-color:var(--ok);background:#e9f6ef}
+.opt.wrong{border-color:var(--bad);background:#fbeeec}
+.opt .mk{margin-right:auto;font-weight:700}
+.fb{display:none;border-radius:10px;padding:11px 14px;font-size:.9rem;margin-top:10px}
+.fb.on{display:block;animation:rise .25s ease both}
+.fb.good{background:#e9f6ef;border:1px solid #b6ddc7;color:#17513c}
+.fb.bad{background:#fbeeec;border:1px solid #f0bfb3;color:#8c2f22}
+.fb .sum{display:block;margin-top:6px;color:var(--ink);background:#fff;border-radius:7px;padding:8px 11px;border:1px dashed var(--line)}
+.tfrow{display:flex;gap:10px;margin-bottom:10px}
+.tfrow .opt{flex:1;justify-content:center;font-weight:600}
+
+textarea.ans{
+  width:100%;min-height:120px;border:1.5px solid #ded2b6;border-radius:11px;padding:12px 14px;
+  font-family:inherit;font-size:.95rem;line-height:1.8;background:#fdfaf3;resize:vertical;color:var(--ink);
+}
+textarea.ans:focus{outline:none;border-color:var(--navy);background:#fff}
+.qbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.model{
+  display:none;margin-top:12px;background:#f3f6fd;border:1px solid #c8d3ef;border-radius:11px;padding:14px 16px;
+}
+.model.on{display:block;animation:rise .25s ease both}
+.model h5{color:var(--navy);font-family:'Amiri',serif;font-size:1.15rem;margin-bottom:8px}
+.model ol{margin:0;padding-right:20px;font-size:.93rem}
+.cmp{display:none;margin-top:12px;border-radius:11px;padding:14px 16px;background:#fff;border:1px solid var(--line)}
+.cmp.on{display:block;animation:rise .25s ease both}
+.cmp .meter{height:10px;border-radius:99px;background:#eee5cf;overflow:hidden;margin:8px 0 12px}
+.cmp .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--br-green),var(--gold));width:0;transition:width .6s}
+.cmp .pts{list-style:none;padding:0;margin:0;font-size:.9rem}
+.cmp .pts li{padding:5px 0;border-bottom:1px dashed #e6dcc4;display:flex;gap:8px}
+.cmp .pts li:last-child{border:0}
+.cmp .pts .y{color:var(--ok);font-weight:700} .cmp .pts .n{color:var(--bad);font-weight:700}
+.cmp .verdict{font-weight:600;color:var(--navy)}
+.sample{
+  background:#fff;border:1px solid var(--line);border-right:4px solid var(--navy-soft);
+  border-radius:9px;padding:12px 14px;font-size:.92rem;line-height:1.95;color:var(--ink);
+}
+.model .crit{
+  margin-top:12px;background:#fdf5e6;border:1px dashed var(--br-orange);
+  border-radius:9px;padding:10px 13px;font-size:.88rem;color:#7a4a12;
+}
+.model .crit b{color:var(--br-orange)}
+.model table.tbl{margin:10px 0}
+.model p{font-size:.93rem}
+.hw .model{background:#fbfcff}
+
+/* placeholder weeks */
+.soon{text-align:center;padding:40px 10px}
+.soon .clk{font-size:3rem;color:var(--br-orange)}
+.soon h3{font-family:'Amiri',serif;color:var(--br-red);font-size:1.8rem;margin:6px 0}
+.soon p{color:var(--ink-soft)}
+.weeklist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+@media(max-width:860px){.weeklist{grid-template-columns:repeat(2,1fr)}}
+.weeklist div{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--ink-soft);font-size:.88rem}
+
+footer.sig{
+  text-align:center;color:#9fabd6;font-size:.85rem;padding:26px 10px 10px;
+}
+footer.sig b{color:var(--gold)}
+@media print{
+  body{background:#fff}
+  .tabbar,.qbtns,.btn{display:none!important}
+  .sheet{display:block!important;box-shadow:none;page-break-after:always}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="hero-mark">ذ</div>
+  <h1>مقرر <span>الذكاء الاصطناعي</span></h1>
+  <p class="sub">ملف تفاعلي شامل للمحاضرتين الأولى والثانية: من فهم آلية عمل النماذج اللغوية الكبيرة، إلى إتقان واجهات كلود وإعداداته وحوكمة استخدامه داخل بيئة العمل الإداري.</p>
+  <div class="hero-meta">
+    <span class="chip">إعداد المادة: <b>أ.م.د أمير هادي</b></span>
+    <span class="chip">التنفيذ التفاعلي: <b>المهندس حسين ياسين حسن</b></span>
+    <span class="chip">الأسابيع المتاحة: <b>١ و ٢</b> من ١٤</span>
+    <span class="chip">بنك الأسئلة: <b>٣٠ سؤالاً</b> بأربعة أنماط</span>
+  </div>
+</header>
+
+<!-- ================= TABS ================= -->
+<nav class="tabbar" role="tablist" aria-label="أقسام المقرر">
+  <button role="tab" id="t-w1" aria-selected="true" data-pane="p-w1">الأسبوع الأول</button>
+  <button role="tab" id="t-w2" aria-selected="false" data-pane="p-w2">الأسبوع الثاني</button>
+  <button role="tab" id="t-cases" aria-selected="false" data-pane="p-cases">سيناريوهات إدارية</button>
+  <button role="tab" id="t-gloss" aria-selected="false" data-pane="p-gloss">المصطلحات</button>
+  <button role="tab" id="t-quiz" aria-selected="false" data-pane="p-quiz">الاختبارات التفاعلية</button>
+  <button role="tab" id="t-hw" aria-selected="false" data-pane="p-hw">الواجبات التدريبية</button>
+  <button role="tab" id="t-next" aria-selected="false" data-pane="p-next">الأسابيع القادمة</button>
+</nav>
+
+<!-- ================= WEEK 1 ================= -->
+<section class="sheet on" id="p-w1" role="tabpanel" aria-labelledby="t-w1">
+<div class="sheet-inner">
+  <span class="week-flag">الأسبوع الأول</span>
+  <h2 class="title">كلود Claude — مدخل إلى الذكاء الاصطناعي</h2>
+  <p class="lede">محاضرة تعريفية تأخذك خطوة بخطوة من فهم <mark class="hl">الذكاء الاصطناعي التوليدي</mark>، وصولاً إلى احتراف التعامل مع <mark class="hl2">كلود Claude</mark> عبر المشاريع والمهارات.</p>
+
+  <!-- 1 -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">١</div><h3>الأساسيات</h3><div class="rule"></div></div>
+    <ul class="ticks">
+      <li>كلود نموذج لغوي كبير (LLM): <mark class="hl">يتوقّع الكلمة التالية</mark> بناءً على أنماط تعلّمها من نصوص هائلة — وهذا ليس «تفكيراً» بالمعنى البشري.</li>
+      <li>رحلة أمرك تمرّ بأربع مراحل، وفهمها يجعل أوامرك أدقّ.</li>
+      <li>في المحادثات الطويلة يفقد النموذج تدريجياً تفاصيل بداية الحديث — لخّص النقاط المهمة بين حين وآخر.</li>
+    </ul>
+
+    <div class="pipe">
+      <span class="st">الأمر Prompt</span><span class="ar">←</span>
+      <span class="st">التقطيع Tokenization</span><span class="ar">←</span>
+      <span class="st">التمثيل الرقمي Embeddings</span><span class="ar">←</span>
+      <span class="st">التوليد Generation</span>
+    </div>
+
+    <div class="note warn">
+      <span class="ic">⚠️</span>
+      <div><b>الهلوسة (Hallucination)</b>
+      افترض دائماً أن إجابة الذكاء الاصطناعي قد تكون خاطئة حتى يثبت العكس — وتحقّق من المعلومات الحساسة من مصدر موثوق.</div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">٢</div><h3>تعرّف على كلود</h3><div class="rule"></div></div>
+    <ul class="ticks">
+      <li><mark class="hl2">ذكاء اصطناعي دستوري</mark>: مبادئ ثابتة تجعله مفيداً وصادقاً وآمناً، ويراجع عمله ذاتياً قبل تسليمه لك.</li>
+      <li>نافذة سياق ضخمة تصل إلى <b>٢٠٠ ألف توكن</b> (نحو ٥٠٠ صفحة نص) في المحادثة الواحدة.</li>
+      <li>أبرز استخداماته: كتابة المحتوى، البحث وتحليل البيانات، البرمجة (كلود كود)، والتعلّم والتدريس.</li>
+    </ul>
+  </div>
+
+  <!-- 3 -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">٣</div><h3>البداية العملية</h3><div class="rule"></div></div>
+    <div class="grid g4">
+      <div class="card b-blue"><span class="ic">📱</span><h4>تطبيق الجوال</h4><p>iOS و Android</p></div>
+      <div class="card b-green"><span class="ic">🖥️</span><h4>المتصفح</h4><p>claude.ai</p></div>
+      <div class="card b-orange"><span class="ic">💻</span><h4>تطبيق سطح المكتب</h4><p>Mac و Windows</p></div>
+      <div class="card b-purple"><span class="ic">⌨️</span><h4>الطرفية</h4><p>كلود كود</p></div>
+    </div>
+    <table class="tbl">
+      <tr><th>الخطة</th><th>الكلفة</th><th>الأنسب لـ</th></tr>
+      <tr><td>مجانية</td><td>—</td><td>التجربة والاستخدام الخفيف</td></tr>
+      <tr><td>برو (Pro)</td><td>٢٠$ شهرياً</td><td>الاستخدام اليومي المهني</td></tr>
+      <tr><td>ماكس (Max)</td><td>١٠٠$ شهرياً</td><td>الأحمال الثقيلة والمهام المجدولة</td></tr>
+    </table>
+  </div>
+
+  <!-- 4 -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">٤</div><h3>شات، كوورك، وكود: ما الفرق؟</h3><div class="rule"></div></div>
+    <div class="grid g3">
+      <div class="card b-blue"><span class="ic">💬</span><h4>كلود شات</h4><p>مهام سريعة: سؤال مباشر، أو محادثة صوتية فورية.</p></div>
+      <div class="card b-green"><span class="ic">🗂️</span><h4>كلود كوورك</h4><p>مهام أكبر: وصول حقيقي لملفاتك، وجدولة مهام تلقائية متكررة.</p></div>
+      <div class="card b-purple"><span class="ic">⟨⟩</span><h4>كلود كود</h4><p>بيئة تطوير كاملة: قراءة الأكواد وتحسينها ومعالجة مشكلاتها.</p></div>
+    </div>
+    <div class="note rule">
+      <span class="ic">🚀</span>
+      <div><b>الإرسال إلى وكلاء فرعيين (Dispatch / Subagents)</b>
+      كلود كود يرسل مهمة فرعية محدّدة إلى «وكيل» مستقل يشتغل بالتوازي أو بالخلفية، ويرجع مع النتيجة النهائية فقط — فتبقى المحادثة الأساسية مركّزة دون أن تمتلئ بتفاصيل البحث والاستكشاف الجانبية.</div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">٥</div><h3>هندسة الأوامر</h3><div class="rule"></div></div>
+    <p>القواعد الذهبية الأربع لصياغة أمر ناجح، بالترتيب:</p>
+    <div class="pipe">
+      <span class="st">١) الموقف والسياق</span><span class="ar">←</span>
+      <span class="st">٢) المهمة بوضوح</span><span class="ar">←</span>
+      <span class="st">٣) القواعد والشكل</span><span class="ar">←</span>
+      <span class="st">٤) تقديم مثال</span>
+    </div>
+    <ul class="ticks">
+      <li>اختيار النموذج: <b>هايكو</b> للسرعة، <b>سونيت</b> للتوازن (الافتراضي)، <b>أوبس</b> للدقّة العالية.</li>
+      <li>أخطاء شائعة: غموض السياق، عدم تحديد طول الإجابة، إغفال النبرة والتنسيق.</li>
+      <li><mark class="hl">عقلية التكرار</mark> أفضل من «اللقطة الواحدة»: ابنِ السياق تدريجياً وقدّم ملاحظات واضحة بعد كل نتيجة.</li>
+    </ul>
+  </div>
+
+  <!-- 6 -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">٦</div><h3>المشاريع والمهارات</h3><div class="rule"></div></div>
+    <div class="grid g3">
+      <div class="card b-orange"><span class="ic">📁</span><h4>المشاريع Projects</h4><p>بيئة معزولة بذاكرة وتعليمات وملفات ثابتة لكل موضوع تتعامل معه بانتظام.</p></div>
+      <div class="card b-blue"><span class="ic">🪟</span><h4>الأرتيفاكتس Artifacts</h4><p>نافذة تفاعلية مستقلة لمعاينة الكود أو المواقع أو المستندات الطويلة ومشاركتها برابط.</p></div>
+      <div class="card b-green"><span class="ic">🧩</span><h4>المهارات Skills</h4><p>أسلوب تنفيذ قابل لإعادة الاستخدام — جاهز من Anthropic أو مصمَّم يدوياً عبر «صانع المهارات».</p></div>
+    </div>
+  </div>
+
+  <div class="note tip">
+    <span class="ic">🎯</span>
+    <div><b>خلاصة الأسبوع الأول</b>
+    اعرف حدود الأداة قبل قدراتها: نموذج يتوقّع ولا يعرف، ونافذة سياق تنسى، وإجابة تحتاج تحقّقاً. من هنا تبدأ الاستفادة الآمنة.</div>
+  </div>
+</div>
+</section>
+
+<!-- ================= WEEK 2 ================= -->
+<section class="sheet" id="p-w2" role="tabpanel" aria-labelledby="t-w2">
+<div class="sheet-inner">
+  <span class="week-flag">الأسبوع الثاني</span>
+  <h2 class="title">جولة داخل كلود: الواجهات والإعدادات</h2>
+  <p class="lede">الأسبوع الأول عرّفنا على الأداة. هذا الأسبوع <mark class="hl">نفتح الشاشات واحدة واحدة</mark> — كل شاشة مرسومة كما تظهر عندك فعلاً، وبجانبها شرح عربي مرقّم لكل عنصر. الأسماء الإنكليزية مكتوبة كما هي على الشاشة، وقد تختلف مواضعها قليلاً بين الهاتف والمتصفح.</p>
+
+  <!-- TREE -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">🌳</div><h3>شجرة كلود</h3><div class="rule"></div></div>
+    <div class="tree">
+      <div class="root">كلود<small>Claude</small></div>
+      <div class="trunk"></div>
+      <div class="branches">
+        <div class="branch b1">١ · كيف يشتغل<small>الأساسيات</small></div>
+        <div class="branch b2">٢ · الواجهات ★<small>أين تشتغل</small></div>
+        <div class="branch b3">٣ · الإعدادات ★<small>كيف تضبطه</small></div>
+        <div class="branch b4">٤ · الحوكمة<small>الاستخدام الآمن</small></div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:.86rem;color:var(--ink-soft);margin-top:16px">★ = ما يغطّيه هذا الأسبوع &nbsp;•&nbsp; الحدود المنقّطة = تفرّعات من الورقة نفسها</p>
+  </div>
+
+  <!-- 1 how it works -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">١</div><h3>كيف يشتغل — الأساسيات</h3><div class="rule"></div></div>
+    <div class="map">
+      <div class="node">النموذج اللغوي الكبير LLM</div>
+      <div class="leafs"><span class="leaf">التدريب على النصوص ورصد «المعرفة»</span><span class="leaf">توقّع الكلمة التالية — لا تفكير بشري</span></div>
+      <div class="node">رحلة الأمر</div>
+      <div class="leafs"><span class="leaf">الأمر Prompt</span><span class="leaf">التقطيع Tokenization</span><span class="leaf">التمثيل الرقمي Embeddings</span><span class="leaf">التوليد Generation</span></div>
+      <div class="node">حدود النموذج</div>
+      <div class="leafs"><span class="leaf">الهلوسة Hallucination</span><span class="leaf">نافذة السياق Context window</span><span class="leaf">التحيّز Bias</span></div>
+      <div class="node">النماذج واختيارها</div>
+      <div class="leafs"><span class="leaf">هايكو — السرعة</span><span class="leaf">سونيت — التوازن</span><span class="leaf">أوبس — الدقّة</span><span class="leaf">التفكير الممتد Extended thinking</span></div>
+      <div class="node">هندسة الأوامر</div>
+      <div class="leafs"><span class="leaf">القواعد الذهبية الأربع</span><span class="leaf">تعيين الدور · التعليم بالأمثلة</span><span class="leaf">التكرار مقابل اللقطة الواحدة</span></div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">▤</div><h3>الشريط الجانبي Sidebar</h3><div class="rule"></div></div>
+    <p>أول ما تفتح التطبيق، هذه الواجهات السبع تحت يدك:</p>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Claude</div>
+        <div class="row"><span class="lbl">New chat</span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">Chats</span><span class="num">٢</span></div>
+        <div class="row"><span class="lbl">Projects</span><span class="num">٣</span></div>
+        <div class="row"><span class="lbl">Code</span><span class="num">٤</span></div>
+        <div class="row"><span class="lbl">Artifacts</span><span class="num">٥</span></div>
+        <div class="row sel"><span class="lbl">Cowork</span><span class="num">٦</span></div>
+        <div class="row"><span class="lbl">Dispatch</span><span class="num">٧</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>محادثة جديدة</b> — تبدأ من الصفر.</span></li>
+          <li><span class="n">٢</span><span><b>المحادثات</b> — أرشيف كل نقاشاتك السابقة، قابل للبحث.</span></li>
+          <li><span class="n">٣</span><span><b>المشاريع</b> — بيئة لكل موضوع، بتعليماتها وملفاتها الثابتة.</span></li>
+          <li><span class="n">٤</span><span><b>كلود كود</b> — العمل على الأكواد والمستودعات البرمجية.</span></li>
+          <li><span class="n">٥</span><span><b>الأرتيفاكتس</b> — نوافذك التفاعلية: صفحات، مستندات، تصاميم.</span></li>
+          <li><span class="n">٦</span><span><b>كوورك</b> — مهام أكبر تصل لملفاتك وتعمل بالخلفية.</span></li>
+          <li><span class="n">٧</span><span><b>ديسباتش</b> — إرسال مهمة لتُنفَّذ بعيداً عنك ثم تعود إليك بالنتيجة.</span></li>
+        </ul>
+        <div class="note tip" style="margin-top:14px"><span class="ic">💡</span><div><b>من المتصفح</b>تظهر لك ثلاث واجهات إضافية: Scheduled (المهام المجدولة)، وCustomize (التخصيص)، وDesign (التصميم).</div></div>
+      </div>
+    </div>
+    <div class="tryit">
+      <h5>△ جرّب بنفسك — المشاريع</h5>
+      <div class="line"><span class="tag do">افعل</span><span>اضغط Projects ثم أنشئ مشروعاً باسم «مراسلات دائرتي»، واكتب في تعليماته: «صياغة رسمية موجزة، بلا مبالغة».</span></div>
+      <div class="line"><span class="tag see">سترى</span><span>كل محادثة تفتحها داخل هذا المشروع تبدأ وهي عارفة أسلوبك — بلا إعادة شرح.</span></div>
+    </div>
+  </div>
+
+  <!-- COWORK -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">✔</div><h3>كوورك: إدارة المهام Cowork</h3><div class="rule"></div></div>
+    <p>هنا تُدار المهام الطويلة. لكل مهمة <mark class="hl">حالة</mark>، وتُصفّى بالقائمة العلوية:</p>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Cowork</div>
+        <div class="row"><span class="lbl">All</span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">Working</span><span class="num">٢</span></div>
+        <div class="row sel"><span class="lbl">Needs input</span><span class="num">٣</span></div>
+        <div class="row"><span class="lbl">Ready for review</span><span class="num">٤</span></div>
+        <div class="row"><span class="lbl">Completed</span><span class="num">٥</span></div>
+        <div class="row"><span class="lbl">Archived</span><span class="num">٦</span></div>
+        <div class="row"><span class="lbl">+ New task</span><span class="num">٧</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>الكل</b> — عرض جميع المهام بلا تصفية.</span></li>
+          <li><span class="n">٢</span><span><b>قيد العمل</b> — كلود يشتغل عليها الآن.</span></li>
+          <li><span class="n">٣</span><span><b>تحتاج ردّك</b> — متوقفة بانتظار قرار منك. <mark class="hl">راجعها أولاً</mark>.</span></li>
+          <li><span class="n">٤</span><span><b>جاهزة للمراجعة</b> — أنجزها وينتظر اعتمادك.</span></li>
+          <li><span class="n">٥</span><span><b>مكتملة</b> — انتهت واعتُمدت.</span></li>
+          <li><span class="n">٦</span><span><b>مؤرشفة</b> — أُخفيت من القائمة دون حذف.</span></li>
+          <li><span class="n">٧</span><span><b>مهمة جديدة</b> — تبدأ عملاً جديداً.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="tryit">
+      <h5>△ جرّب بنفسك — تصفية المهام</h5>
+      <div class="line"><span class="tag do">افعل</span><span>افتح Cowork، اضغط أيقونة الفلتر أعلى اليمين، واختر Needs input.</span></div>
+      <div class="line"><span class="tag see">سترى</span><span>تختفي كل المهام إلا التي تنتظر قرارك — هذه قائمة عملك لهذا اليوم.</span></div>
+    </div>
+  </div>
+
+  <!-- CODE -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">⟨⟩</div><h3>كلود كود: الأجهزة والجلسات Code</h3><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Code</div>
+        <div class="row"><span class="lbl">Devices<small>+ Add device</small></span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">Sessions<small>All ⌄</small></span><span class="num">٢</span></div>
+        <div class="row sel"><span class="lbl">⟨/⟩ session<small>owner/repository · 15h</small></span><span class="num">٣</span></div>
+        <div class="row"><span class="lbl">Disconnected</span><span class="num">٤</span></div>
+        <div class="row"><span class="lbl">+ New session</span><span class="num">٥</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>الأجهزة</b> — الحواسيب المربوطة بحسابك، تضيف منها جهازاً جديداً.</span></li>
+          <li><span class="n">٢</span><span><b>الجلسات</b> — كل جلسة عمل مستقلة، مع فلتر لعرضها.</span></li>
+          <li><span class="n">٣</span><span><b>بطاقة الجلسة</b> — عنوانها، المستودع الذي تعمل عليه، ووقت آخر نشاط.</span></li>
+          <li><span class="n">٤</span><span><b>مفصولة</b> — انقطع اتصالها بالجهاز؛ تُستأنف أو تُغلق.</span></li>
+          <li><span class="n">٥</span><span><b>جلسة جديدة</b> — تبدأ عملاً برمجياً جديداً.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULED -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">⏱</div><h3>المهام المجدولة Scheduled runs</h3><div class="rule"></div></div>
+    <p>مهام تعمل <mark class="hl">تلقائياً في وقت محدّد</mark> بلا تدخّل منك — أقوى ما في هذه الطبقة للعمل الإداري المتكرّر.</p>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Scheduled runs</div>
+        <div class="row"><span class="lbl">⚡ فحص ردود جديدة<small>project · Aug 21</small></span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">⚡ فحص ردود جديدة<small>project · Aug 20</small></span><span class="num">٢</span></div>
+        <div class="row"><span class="lbl">✋ إيقاف الفحص<small>Delete Trigger</small></span><span class="num">٣</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>تشغيلة مجدولة</b> — نفّذت المهمة في موعدها وسجّلت النتيجة.</span></li>
+          <li><span class="n">٢</span><span><b>سجلّ التنفيذات</b> — تاريخ كل مرة اشتغلت فيها المهمة.</span></li>
+          <li><span class="n">٣</span><span><b>إيقاف الجدولة</b> — حذف المشغّل فتتوقف المهمة نهائياً.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="note warn"><span class="ic">🕐</span><div><b>بدون جدولة</b>تفتح الملف كل صباح بنفسك، تفحص الردود الجديدة، وتكتب الملخّص يدوياً — عشر دقائق يومياً تضيع.</div></div>
+      <div class="note tip"><span class="ic">✅</span><div><b>مع جدولة</b>تجدول المهمة مرة واحدة، فتشتغل كل صباح تلقائياً ويصلك الملخّص جاهزاً.</div></div>
+    </div>
+    <div class="tryit">
+      <h5>△ جرّب بنفسك — جدولة مهمة</h5>
+      <div class="line"><span class="tag do">افعل</span><span>اطلب من كلود: «راجع هذا الملف كل صباح الساعة ٨ وأرسل لي ملخّصاً».</span></div>
+      <div class="line"><span class="tag see">سترى</span><span>يظهر مشغّل جديد في Scheduled، وسجلّ التنفيذات يمتلئ يوماً بعد يوم بلا تدخّل منك.</span></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PHONE -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">⚙</div><h3>الإعدادات من الهاتف Settings</h3><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Settings</div>
+        <div class="row"><span class="lbl">Profile</span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">Billing</span><span class="num">٢</span></div>
+        <div class="row"><span class="lbl">Usage</span><span class="num">٣</span></div>
+        <div class="row"><span class="lbl">Capabilities<small>5 enabled</small></span><span class="num">٤</span></div>
+        <div class="row"><span class="lbl">Connectors<small>4 connected</small></span><span class="num">٥</span></div>
+        <div class="row"><span class="lbl">Permissions</span><span class="num">٦</span></div>
+        <div class="row"><span class="lbl">Color mode<small>Dark</small></span><span class="num">٧</span></div>
+        <div class="row"><span class="lbl">Font style<small>System</small></span><span class="num">٨</span></div>
+        <div class="row"><span class="lbl">Voice</span><span class="num">٩</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>الملف الشخصي</b> — اسمك، وطبيعة عملك، وتعليماتك الدائمة.</span></li>
+          <li><span class="n">٢</span><span><b>الفوترة</b> — خطتك ورصيدك وفواتيرك.</span></li>
+          <li><span class="n">٣</span><span><b>الاستخدام</b> — كم استهلكت من حدّ خطتك.</span></li>
+          <li><span class="n">٤</span><span><b>القدرات</b> — تشغيل وإطفاء مزايا كلود نفسها.</span></li>
+          <li><span class="n">٥</span><span><b>الموصلات</b> — الحسابات المربوطة (Drive، البريد، التقويم).</span></li>
+          <li><span class="n">٦</span><span><b>الأذونات</b> — صلاحيات التطبيق على جهازك.</span></li>
+          <li><span class="n">٧</span><span><b>وضع اللون</b> — فاتح أو داكن.</span></li>
+          <li><span class="n">٨</span><span><b>نمط الخط</b> — شكل الخط داخل التطبيق.</span></li>
+          <li><span class="n">٩</span><span><b>الصوت</b> — لغة المحادثة الصوتية ونبرتها وسرعتها.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="tryit">
+      <h5>△ جرّب بنفسك — وضع اللون</h5>
+      <div class="line"><span class="tag do">افعل</span><span>الإعدادات ← Color mode ← بدّل بين Dark و Light.</span></div>
+      <div class="line"><span class="tag see">سترى</span><span>الواجهة تنقلب فوراً بلا إعادة تشغيل — جرّب أيّهما أوضح على شاشة العرض في القاعة.</span></div>
+    </div>
+  </div>
+
+  <!-- CAPABILITIES -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">✨</div><h3>القدرات Capabilities</h3><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Capabilities → Visuals</div>
+        <div class="row"><span class="tg"></span><span class="lbl">Artifacts</span><span class="num">١</span></div>
+        <div class="row"><span class="tg"></span><span class="lbl">AI-powered artifacts</span><span class="num">٢</span></div>
+        <div class="row"><span class="tg"></span><span class="lbl">Inline visualizations</span><span class="num">٣</span></div>
+        <div class="row"><span class="tg"></span><span class="lbl">Code execution<small>and file creation</small></span><span class="num">٤</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>الأرتيفاكتس</b> — إنتاج الكود والمستندات والتصاميم في نافذة مستقلة بجانب المحادثة.</span></li>
+          <li><span class="n">٢</span><span><b>أرتيفاكتس ذكية</b> — بناء تطبيقات ومستندات تفاعلية <mark class="hl">تستخدم كلود بداخلها</mark>.</span></li>
+          <li><span class="n">٣</span><span><b>الرسوم داخل المحادثة</b> — توليد رسوم بيانية ومخطّطات مباشرة أثناء النقاش.</span></li>
+          <li><span class="n">٤</span><span><b>تنفيذ الكود وإنشاء الملفات</b> — يشغّل كوداً فعلياً ويُنتج لك ملفات جاهزة.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="tryit">
+      <h5>△ جرّب بنفسك — أثر القدرات</h5>
+      <div class="line"><span class="tag do">افعل</span><span>أطفئ Artifacts ثم اطلب «اعمل لي جدول ميزانية»، ثم أعد تشغيله واطلب الطلب نفسه.</span></div>
+      <div class="line"><span class="tag see">سترى</span><span>المرة الأولى يبرز بنص داخل المحادثة، والثانية يفتح نافذة مستقلة تعاينها وتنزّلها — الفرق بعينك.</span></div>
+    </div>
+  </div>
+
+  <!-- PRIVACY -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">🔒</div><h3>الخصوصية وتصدير البيانات Privacy</h3><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Privacy → Export data</div>
+        <div class="row"><span class="lbl">Export<small>link sent to your email · 24h</small></span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">All / 30 days / 90 days / Custom</span><span class="num">٢</span></div>
+        <div class="row"><span class="lbl">✓ Conversations &nbsp; ✓ Users &nbsp; ✓ Projects</span><span class="num">٣</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>التصدير</b> — يصلك رابط تنزيل على بريدك، <mark class="hl">صالح ٢٤ ساعة فقط</mark>.</span></li>
+          <li><span class="n">٢</span><span><b>المدّة</b> — تختار: الكل، أو آخر ٣٠ أو ٩٠ يوماً، أو مدة تحدّدها.</span></li>
+          <li><span class="n">٣</span><span><b>ما يشمله</b> — المحادثات والمستخدمين والمشاريع.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note warn"><span class="ic">⚠️</span><div><b>القاعدة الذهبية</b>إعدادات الخصوصية تحمي بياناتك من الاستخدام اللاحق، لكنها لا تجعل رفع البيانات السرّية مقبولاً. ما لا تريد خروجه من الدائرة، لا ترفعه أصلاً.</div></div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">👤</div><h3>الحساب: الأجهزة والجلسات Account</h3><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Account → Active sessions</div>
+        <div class="row"><span class="lbl">Device — Added<small>Chrome on Windows · [التاريخ]</small></span><span class="num">١</span></div>
+        <div class="row sel"><span class="lbl">Current<small>[موقعك الحالي]</small></span><span class="num">٢</span></div>
+        <div class="row"><span class="lbl">Android<small>[تاريخ] · [مدينة]</small></span><span class="num">٣</span></div>
+        <div class="row"><span class="lbl">Claude Desktop<small>[تاريخ] · [مدينة]</small></span><span class="num">٣</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>الأجهزة الموثوقة</b> — التي اعتمدتها وتاريخ إضافتها.</span></li>
+          <li><span class="n">٢</span><span><b>الجلسة الحالية</b> — الجهاز الذي تستخدمه الآن.</span></li>
+          <li><span class="n">٣</span><span><b>الجلسات النشطة</b> — كل جهاز مفتوح على حسابك، مع موقعه وتاريخه.</span></li>
+        </ul>
+        <div class="note warn" style="margin-top:12px"><span class="ic">🛡️</span><div><b>إجراء أمني دوري</b>راجع هذه القائمة من حين لآخر — أي جهاز أو موقع لا تعرفه يعني أن حسابك مفتوح في مكان لا تريده.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">🧩</div><h3>المهارات Skills</h3><div class="rule"></div></div>
+    <p>المهارة أسلوب عمل جاهز تُحمّله كلود عند الحاجة. من هنا تديرها:</p>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Skills</div>
+        <div class="row"><span class="lbl">Browse</span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">Upload skill</span><span class="num">٢</span></div>
+        <div class="row"><span class="lbl">Create a skill</span><span class="num">٣</span></div>
+        <div class="row sel"><span class="lbl">Create with Claude</span><span class="num">٤</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>تصفّح</b> — مهارات جاهزة من Anthropic تضيفها بضغطة.</span></li>
+          <li><span class="n">٢</span><span><b>رفع مهارة</b> — تستورد مهارة أعدّها غيرك.</span></li>
+          <li><span class="n">٣</span><span><b>إنشاء مهارة</b> — تكتبها بنفسك من الصفر.</span></li>
+          <li><span class="n">٤</span><span><b>الإنشاء مع كلود</b> — تصفها له بالكلام <mark class="hl">فيبنيها معك</mark>. الأسهل للمبتدئ.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="tryit">
+      <h5>△ جرّب بنفسك — ابنِ مهارتك</h5>
+      <div class="line"><span class="tag do">افعل</span><span>المهارات ← Create with Claude ← Add، واكتب: «مهارة تصيغ كتاباً رسمياً بأسلوب دائرتي».</span></div>
+      <div class="line"><span class="tag see">سترى</span><span>يسألك كلود أسئلة قليلة ثم يبني المهارة، فتظهر باسمها في القائمة ويستدعيها تلقائياً عند الحاجة.</span></div>
+    </div>
+  </div>
+
+  <!-- CODE & COWORK SETTINGS -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">⚒</div><h3>إعدادات كود وكوورك Claude Code · Cowork</h3><div class="rule"></div></div>
+    <div class="grid g2">
+      <div>
+        <div class="mock">
+          <div class="bar">Claude Code</div>
+          <div class="row"><span class="tg"></span><span class="lbl">Classify session states</span><span class="num">١</span></div>
+          <div class="row"><span class="tg"></span><span class="lbl">Switch models when flagged</span><span class="num">٢</span></div>
+          <div class="row"><span class="lbl">Code appearance<small>Claude Light / Claude Dark</small></span><span class="num">٣</span></div>
+        </div>
+        <ul class="legend" style="margin-top:10px">
+          <li><span class="n">١</span><span><b>تصنيف حالة الجلسة</b> — يحدّد تلقائياً: متوقفة، جاهزة للمراجعة، أو منتهية. <mark class="hl">تُحسب من رصيد استخدامك</mark>.</span></li>
+          <li><span class="n">٢</span><span><b>تبديل النموذج عند التعليم</b> — إذا علّمت رسالة، ينتقل لنموذج آخر ليكمل بدل أن تتوقف الجلسة.</span></li>
+          <li><span class="n">٣</span><span><b>مظهر الكود</b> — ألوان عرض الكود في الوضعين الفاتح والداكن.</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="mock">
+          <div class="bar">Cowork</div>
+          <div class="row"><span class="tg"></span><span class="lbl">Require trusted devices</span><span class="num">١</span></div>
+          <div class="row"><span class="tg off"></span><span class="lbl">Only on your computer</span><span class="num">٢</span></div>
+          <div class="row"><span class="lbl">Preferred browser</span><span class="num">٣</span></div>
+        </div>
+        <ul class="legend" style="margin-top:10px">
+          <li><span class="n">١</span><span><b>طلب أجهزة موثوقة</b> — التحقق من كل جهاز جديد قبل السماح له ببدء جلسة تصل لملفاتك. <mark class="hl">أبقِه مفعّلاً</mark>.</span></li>
+          <li><span class="n">٢</span><span><b>على حاسوبك فقط</b> — المهام تبقى على جهازك وتتوقف عند إغلاقه، ولا تكمل في السحابة.</span></li>
+          <li><span class="n">٣</span><span><b>المتصفح المفضّل</b> — الذي يستخدمه كلود افتراضياً.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="tryit">
+      <h5>△ جرّب بنفسك — محلي أم سحابي</h5>
+      <div class="line"><span class="tag do">افعل</span><span>كوورك ← فعّل Only on your computer ثم أغلق التطبيق أثناء تنفيذ مهمة.</span></div>
+      <div class="line"><span class="tag see">سترى</span><span>المهمة تتوقف بدل أن تكمل في السحابة — هذا هو الفرق العملي بين التنفيذ المحلي والسحابي.</span></div>
+    </div>
+  </div>
+
+  <!-- BILLING -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">💳</div><h3>الفوترة والرصيد Billing</h3><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Billing</div>
+        <div class="row"><span class="lbl">Current balance<small>[الرصيد] $ · Buy more</small></span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">Auto-reload<small>Turn on</small></span><span class="num">٢</span></div>
+        <div class="row"><span class="lbl">Invoices<small>Date · Total · Status</small></span><span class="num">٣</span></div>
+        <div class="row"><span class="lbl">Cancel plan</span><span class="num">٤</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>الرصيد المالي</b> — أرصدة استخدام إضافية تُشترى لتكمل العمل بعد بلوغ حدّ الخطة.</span></li>
+          <li><span class="n">٢</span><span><b>إعادة الشحن التلقائي</b> — يشتري رصيداً تلقائياً عند اقترابه من النفاد. <mark class="hl">انتبه للكلفة</mark>.</span></li>
+          <li><span class="n">٣</span><span><b>الفواتير</b> — سجلّ المدفوعات مع إمكانية عرض كل فاتورة.</span></li>
+          <li><span class="n">٤</span><span><b>إلغاء الخطة</b> — إنهاء الاشتراك.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESIGN -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">🎨</div><h3>التصميم Design · Beta</h3><div class="rule"></div></div>
+    <p>واجهة تصميم كاملة بلا برامج ولا خبرة: <mark class="hl">تصف ما تريده بالكلام فيبنيه لك</mark>، ثم تعدّله بيدك.</p>
+    <div class="grid g2">
+      <div class="mock">
+        <div class="bar">Claude Design — Beta</div>
+        <div class="row"><span class="lbl">What should we create?<small>describe what you want to make</small></span><span class="num">١</span></div>
+        <div class="row"><span class="lbl">+ Attach a file</span><span class="num">٢</span></div>
+        <div class="row"><span class="lbl">Design system<small>None ⌄</small></span><span class="num">٣</span></div>
+        <div class="row"><span class="lbl">⟨/⟩ Code</span><span class="num">٤</span></div>
+        <div class="row"><span class="lbl">Model<small>Opus 5 ⌄</small></span><span class="num">٥</span></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><span class="n">١</span><span><b>صندوق الطلب</b> — تكتب فيه بالعربي ما تريد تصميمه، ويبدأ العمل بالرسم.</span></li>
+          <li><span class="n">٢</span><span><b>إرفاق ملف</b> — صورة أو مستند أو شعار الدائرة ليبني عليه.</span></li>
+          <li><span class="n">٣</span><span><b>نظام التصميم</b> — تربط هوية دائرتك البصرية (ألوان، خطوط) فيلتزم بها في كل تصميم.</span></li>
+          <li><span class="n">٤</span><span><b>الكود</b> — عرض الكود خلف التصميم لمن يريد التعديل برمجياً.</span></li>
+          <li><span class="n">٥</span><span><b>النموذج</b> — تختار قوة النموذج المستخدم في التصميم.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card b-blue"><h4>Blank / فارغ</h4><p>تبدأ من لوح أبيض: بوستر، إعلان، شهادة تقديرية.</p></div>
+      <div class="card b-green"><h4>Mobile app design</h4><p>تصميم شاشات تطبيق جوال.</p></div>
+      <div class="card b-orange"><h4>Slides / شرائح عرض</h4><p>عرض تقديمي جاهز للاجتماع أو المحاضرة.</p></div>
+      <div class="card b-purple"><h4>Document / مستند</h4><p>تقرير أو مذكّرة بتنسيق أنيق.</p></div>
+      <div class="card b-blue"><h4>Design systems</h4><p>أنظمة التصميم المحفوظة لدائرتك.</p></div>
+      <div class="card b-green"><h4>Templates / القوالب</h4><p>قوالب جاهزة تنطلق منها مباشرة.</p></div>
+    </div>
+  </div>
+
+  <!-- GOVERNANCE -->
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">٤</div><h3>الحوكمة والاستخدام الآمن</h3><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="card b-purple"><h4>تصنيف البيانات</h4><p>عام · داخلي · سرّي — وحدّد أيّها يجوز رفعه أصلاً.</p></div>
+      <div class="card b-purple"><h4>البيانات الشخصية PII</h4><p>إخفاء الهوية (Anonymization) قبل أي معالجة.</p></div>
+      <div class="card b-purple"><h4>الإشراف البشري</h4><p>Human in the loop: المسؤولية والتوقيع، والتحقّق قبل الاعتماد.</p></div>
+      <div class="card b-purple"><h4>سياسة استخدام مؤسسي</h4><p>من يستخدم · لأي غرض · بأي صلاحية.</p></div>
+    </div>
+  </div>
+
+  <div class="note tip">
+    <span class="ic">🎯</span>
+    <div><b>خلاصة الأسبوع الثاني</b>
+    الواجهة تحدّد سرعتك، والإعداد يحدّد أمانك. اضبط الأجهزة الموثوقة، وراجع الجلسات النشطة، وصنّف بياناتك قبل أن تفتح أول محادثة عمل رسمية.</div>
+  </div>
+</div>
+</section>
+
+<!-- ================= CASES ================= -->
+<section class="sheet" id="p-cases" role="tabpanel" aria-labelledby="t-cases">
+<div class="sheet-inner">
+  <span class="week-flag">تطبيقات عملية</span>
+  <h2 class="title">خمسة سيناريوهات من العمل الإداري</h2>
+  <p class="lede">من الأبسط إلى الأعقد — الموقف، ثم الحل خطوة بخطوة، ثم الأدوات المستخدمة والنتيجة المتوقّعة.</p>
+
+  <div class="case">
+    <div class="hd"><span class="lvl">بسيط</span><h4>١ · كتاب رسمي في دقيقتين</h4></div>
+    <div class="situ"><b>الموقف:</b> مدير قسم يكتب كتاب اعتذار عن تأخير معاملة من الصفر في كل مرة، فيستغرق نحو عشرين دقيقة، والصياغة تختلف من كتاب لآخر.</div>
+    <ol>
+      <li>يكتب مرة واحدة في <b>التعليمات الدائمة</b>: موقعه الوظيفي، واسم الدائرة، وأسلوب الصياغة المطلوب.</li>
+      <li>يعطي المعطيات فقط: رقم المعاملة، سبب التأخير، الموعد الجديد.</li>
+      <li>يحدّد الشكل: كتاب رسمي بثلاث فقرات، بلا عبارات مبالغة.</li>
+      <li>يراجع النص ويعدّل ما يلزم <b>قبل التوقيع</b>.</li>
+    </ol>
+    <div class="tools"><span class="tool">التعليمات الدائمة</span><span class="tool">القواعد الذهبية الأربع</span></div>
+    <div class="out"><b>النتيجة:</b> كتاب جاهز خلال دقيقتين بدل عشرين، وبأسلوب موحّد في كل مرة.</div>
+  </div>
+
+  <div class="case">
+    <div class="hd"><span class="lvl">بسيط</span><h4>٢ · تلخيص محضر اجتماع</h4></div>
+    <div class="situ"><b>الموقف:</b> محضر اجتماع من اثنتي عشرة صفحة، والمطلوب ملخّص بصفحة واحدة يبيّن القرارات والجهات المكلّفة والمواعيد.</div>
+    <ol>
+      <li>يرفع ملف المحضر مباشرة إلى المحادثة.</li>
+      <li>يطلب جدولاً بثلاثة أعمدة: القرار · الجهة المكلّفة · الموعد.</li>
+      <li>يطلب فقرة ختامية تجمع البنود المؤجّلة.</li>
+      <li>يطابق الجدول بالمحضر الأصلي قبل التعميم.</li>
+    </ol>
+    <div class="tools"><span class="tool">رفع الملفات</span><span class="tool">المخرجات المنسّقة</span><span class="tool">التحقّق</span></div>
+    <div class="out"><b>النتيجة:</b> ملخّص جاهز للتعميم، وجدول متابعة يُنسخ مباشرة إلى نظام المتابعة.</div>
+  </div>
+
+  <div class="case">
+    <div class="hd"><span class="lvl mid">متوسط</span><h4>٣ · فرز شكاوى المواطنين وتصنيفها</h4></div>
+    <div class="situ"><b>الموقف:</b> نحو أربعمئة شكوى شهرياً بصيغ حرّة، والإدارة لا تعرف أي نوع من الشكاوى يتكرّر أكثر لتعالج سببه.</div>
+    <ol>
+      <li><b>قبل أي شيء:</b> حذف الأسماء وأرقام الهواتف والعناوين — <mark class="hl">إخفاء الهوية إلزامي</mark>.</li>
+      <li>رفع الملف بعد التنظيف.</li>
+      <li>طلب تصنيف الشكاوى إلى فئات محدّدة مسبقاً، لا أن يخترعها البرنامج.</li>
+      <li>طلب جدول بعدد الشكاوى في كل فئة ونسبتها المئوية.</li>
+      <li>طلب رسم بياني يعرض النتيجة داخل أرتيفاكت.</li>
+      <li>مراجعة عيّنة عشوائية يدوياً للتأكّد من دقّة التصنيف.</li>
+    </ol>
+    <div class="tools"><span class="tool">إخفاء الهوية</span><span class="tool">رفع الملفات</span><span class="tool">التحليل الوصفي</span><span class="tool">الأرتيفاكتس</span></div>
+    <div class="out"><b>النتيجة:</b> تقرير شهري يبيّن أكثر ثلاث فئات تكراراً — أساس لقرار إداري يعالج السبب لا العَرَض.</div>
+  </div>
+
+  <div class="case">
+    <div class="hd"><span class="lvl mid">متوسط</span><h4>٤ · التقرير الشهري المتكرّر</h4></div>
+    <div class="situ"><b>الموقف:</b> تقرير شهري بالصيغة نفسها، يُعاد شرح متطلّباته في كل مرة، والشكل يختلف من شهر لآخر فيربك مدقّقيه.</div>
+    <ol>
+      <li>إنشاء <b>مشروع</b> باسم «التقرير الشهري».</li>
+      <li>في التعليمات الثابتة: الصيغة، النبرة، الطول، وأقسام التقرير بالترتيب.</li>
+      <li>في الملفات المرجعية: تقارير ثلاثة أشهر سابقة معتمدة كنموذج.</li>
+      <li>كل شهر: رفع بيانات ذلك الشهر فقط وطلب التقرير.</li>
+      <li>مراجعة الأرقام ومطابقتها بالسجلات قبل الاعتماد.</li>
+    </ol>
+    <div class="tools"><span class="tool">المشاريع</span><span class="tool">التعليمات الثابتة</span><span class="tool">قاعدة المعرفة</span></div>
+    <div class="out"><b>النتيجة:</b> تقرير موحّد الشكل بلا نقاش، وزمن الإعداد ينزل من ساعتين إلى ربع ساعة.</div>
+  </div>
+
+  <div class="case">
+    <div class="hd"><span class="lvl hard">متقدّم</span><h4>٥ · منظومة متابعة أداء أسبوعية</h4></div>
+    <div class="situ"><b>الموقف:</b> مدير عام يريد لوحة متابعة أسبوعية لأداء خمسة أقسام، تجمع بياناتها من ملفات متفرّقة، وتكون جاهزة على مكتبه صباح كل أحد بلا أن يطلبها.</div>
+    <ol>
+      <li><b>مشروع «متابعة الأداء»:</b> التعليمات + تعريف مؤشّرات القياس + نماذج التقارير السابقة.</li>
+      <li><b>مهارة خاصة</b> تثبّت طريقة الحساب وشكل العرض، فلا تتغيّر من أسبوع لآخر.</li>
+      <li><b>موصل</b> إلى مجلّد التقارير — بحساب عمل مخصّص، وبعد تصنيف البيانات والتأكّد من خلوّها من السرّي.</li>
+      <li><b>مهمة مجدولة</b> كل أحد الساعة السابعة: تقرأ ملفات الأسبوع، تحسب المؤشّرات، وتنتج اللوحة.</li>
+      <li><b>مراجعة بشرية إلزامية:</b> المدير يعتمد أو يعيد — لا تُعمّم اللوحة تلقائياً.</li>
+      <li>متابعة <b>سجلّ التنفيذات</b> للتأكّد من عدم تفويت أي أسبوع.</li>
+    </ol>
+    <div class="tools"><span class="tool">المشاريع</span><span class="tool">المهارات</span><span class="tool">الموصلات</span><span class="tool">المهام المجدولة</span><span class="tool">الأرتيفاكتس</span><span class="tool">الإشراف البشري</span></div>
+    <div class="out"><b>النتيجة:</b> لوحة أسبوعية جاهزة صباح الأحد، ودور المدير يتحوّل من <mark class="hl">جمع وحساب</mark> إلى <mark class="hl">مراجعة وقرار</mark>.</div>
+  </div>
+</div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section class="sheet" id="p-gloss" role="tabpanel" aria-labelledby="t-gloss">
+<div class="sheet-inner">
+  <span class="week-flag">مرجع سريع</span>
+  <h2 class="title">مصطلحات المقرر بالعربي</h2>
+  <p class="lede">كل مصطلح إنكليزي تراه على الشاشة، ومقابله العربي بجملة واحدة تشرح ماذا يعني عملياً.</p>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">١</div><h3>مصطلحات الأسبوع الأول</h3><div class="rule"></div></div>
+    <div class="gloss">
+      <div class="row"><div class="t">نموذج لغوي كبير<em>LLM</em></div><div>برنامج «قرأ» كمية هائلة من النصوص فصار يتوقّع الكلمة المناسبة التالية، من دون أن «يفهم» مثل الإنسان.</div></div>
+      <div class="row"><div class="t">الأمر / الطلب<em>Prompt</em></div><div>الجملة التي تكتبها للبرنامج توضّح فيها ما تريده بالضبط.</div></div>
+      <div class="row"><div class="t">التقطيع<em>Tokenization</em></div><div>تقسيم جملتك إلى قطع صغيرة يتعامل معها البرنامج.</div></div>
+      <div class="row"><div class="t">التمثيل الرقمي<em>Embeddings</em></div><div>تحويل كل قطعة نص إلى أرقام تعكس معناها.</div></div>
+      <div class="row"><div class="t">نافذة السياق<em>Context Window</em></div><div>كمية النص التي يقدر أن يتذكّرها البرنامج داخل المحادثة نفسها.</div></div>
+      <div class="row"><div class="t">الهلوسة / الاختلاق<em>Hallucination</em></div><div>إعطاء معلومة غلط بثقة تامة وكأنها صحيحة.</div></div>
+      <div class="row"><div class="t">شات / كوورك / كود<em>Chat / Cowork / Code</em></div><div>محادثة سريعة، أو تنفيذ مهام أكبر باللفات، أو أداة برمجة متكاملة.</div></div>
+      <div class="row"><div class="t">الإرسال إلى وكلاء فرعيين<em>Dispatch / Subagents</em></div><div>تفويض جزء من المهمة لمساعد مستقل يشتغل بالخلفية.</div></div>
+      <div class="row"><div class="t">المشاريع<em>Projects</em></div><div>مساحة تنظيم بمعلومات وملفات ثابتة لموضوع معيّن.</div></div>
+      <div class="row"><div class="t">الأرتيفاكتس / النوافذ التفاعلية<em>Artifacts</em></div><div>نافذة منفصلة تعرض نتيجة شغلك.</div></div>
+      <div class="row"><div class="t">المهارات<em>Skills</em></div><div>طريقة عمل جاهزة يستخدمها البرنامج تلقائياً لتنفيذ مهمة معيّنة.</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-n">٢</div><h3>مصطلحات الأسبوع الثاني</h3><div class="rule"></div></div>
+    <div class="gloss">
+      <div class="row"><div class="t">كوورك<em>Cowork</em></div><div>واجهة المهام الكبيرة التي تصل لملفاتك وتعمل بالخلفية.</div></div>
+      <div class="row"><div class="t">ديسباتش<em>Dispatch</em></div><div>إرسال مهمة لتُنفَّذ بعيداً عنك ثم تعود إليك بنتيجتها.</div></div>
+      <div class="row"><div class="t">الجلسة<em>Session</em></div><div>نافذة عمل مستقلة لها سياقها وحالتها الخاصة.</div></div>
+      <div class="row"><div class="t">تحتاج ردّك<em>Needs input</em></div><div>حالة مهمة متوقّفة بانتظار قرار منك.</div></div>
+      <div class="row"><div class="t">جاهزة للمراجعة<em>Ready for review</em></div><div>أُنجزت المهمة وينتظر اعتمادك.</div></div>
+      <div class="row"><div class="t">المهام المجدولة<em>Scheduled runs</em></div><div>مهام تعمل تلقائياً في مواعيد محدّدة.</div></div>
+      <div class="row"><div class="t">المشغّل<em>Trigger</em></div><div>الشرط أو الموعد الذي يُطلق المهمة المجدولة.</div></div>
+      <div class="row"><div class="t">القدرات<em>Capabilities</em></div><div>مزايا كلود التي تشغّلها أو تطفئها من الإعدادات.</div></div>
+      <div class="row"><div class="t">الموصلات<em>Connectors</em></div><div>الحسابات الخارجية المربوطة مثل Drive والبريد والتقويم.</div></div>
+      <div class="row"><div class="t">الأجهزة الموثوقة<em>Trusted devices</em></div><div>أجهزة اعتمدتها ويُتحقَّق منها قبل الوصول للملفات.</div></div>
+      <div class="row"><div class="t">الجلسات النشطة<em>Active sessions</em></div><div>كل جهاز مفتوح حالياً على حسابك.</div></div>
+      <div class="row"><div class="t">تصدير البيانات<em>Export data</em></div><div>تنزيل أرشيف كامل لمحادثاتك ومشاريعك.</div></div>
+      <div class="row"><div class="t">أرصدة الاستخدام<em>Usage credits</em></div><div>رصيد إضافي يُشترى لمواصلة العمل بعد حدّ الخطة.</div></div>
+      <div class="row"><div class="t">إعادة الشحن التلقائي<em>Auto-reload</em></div><div>شراء رصيد تلقائياً عند اقترابه من النفاد.</div></div>
+      <div class="row"><div class="t">إخفاء الهوية<em>Anonymization</em></div><div>حذف ما يدلّ على شخص بعينه قبل رفع البيانات.</div></div>
+      <div class="row"><div class="t">الإشراف البشري<em>Human in the loop</em></div><div>قرار بشري وتوقيع قبل اعتماد أي مخرج.</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= HOMEWORK ================= -->
+<section class="sheet" id="p-hw" role="tabpanel" aria-labelledby="t-hw">
+<div class="sheet-inner">
+  <span class="week-flag">الأسبوع الثاني</span>
+  <h2 class="title">الواجبات التدريبية</h2>
+  <p class="lede">سبعة واجبات تطبّقها بنفسك على عملك الفعلي — لكل واجب مُخرَج محدّد يُسلَّم. نفّذ الواجب أولاً، ثم اضغط <b>عرض الإجابة النموذجية</b> لترى نموذجاً مُنفَّذاً كاملاً ومعايير التقييم، وقارن عملك به.</p>
+
+  <!-- HW 1 -->
+  <div class="hw"><div class="hd"><span class="idx">١</span><h4>تعليماتك الشخصية الدائمة <span class="tool">بسيط</span></h4></div>
+    <p>اكتب نصّاً لا يتجاوز خمسة أسطر يعرف بك: موقعك الوظيفي، طبيعة عملك، وأسلوب الردّ الذي تريده. ضعه في الإعدادات، ثم اطرح السؤال نفسه قبل وضعه وبعده.</p>
+    <div class="deliver"><b>المُسلَّم:</b> نص التعليمات + الجوابان قبل وبعد، مع سطر يوضّح الفرق الذي لاحظته.</div>
+    <div class="qbtns"><button class="btn gold small" onclick="toggleHW(1)">عرض الإجابة النموذجية</button></div>
+    <div class="model" id="hw-md1"><h5>نموذج مُنفَّذ</h5>
+      <p><b>١) نص التعليمات الدائمة (خمسة أسطر):</b></p>
+      <div class="sample">أنا مهندس في قسم المسوحات بدائرة حكومية، وأكثر عملي تقارير فنية ومراسلات رسمية داخلية.<br>
+      ابدأ الإجابة بالخلاصة في سطرين، ثم فصّل تحتها بنقاط.<br>
+      اكتب بالعربية الفصحى بأسلوب إداري رسمي موجز، بلا عبارات مجاملة أو مبالغة.<br>
+      عند ذكر أي رقم أو مرجع، بيّن مصدره ونبّهني صراحةً إن كان تقديرياً.<br>
+      إذا نقصك سياق ضروري، اسألني سؤالاً واحداً محدّداً بدل الافتراض.</div>
+      <p style="margin-top:12px"><b>٢) السؤال المختبَر:</b> «اكتب لي رداً على كتاب استفسار عن تأخّر إنجاز مسح ميداني».</p>
+      <p><b>قبل التعليمات:</b> نصّ عام طويل، بنبرة تسويقية، يخاطب «العميل الكريم»، بلا هيكل واضح ولا إشارة إلى الصفة الرسمية.</p>
+      <p><b>بعد التعليمات:</b> ردّ رسمي من ثلاث فقرات: الإحاطة، ثم سبب التأخير، ثم الموعد المقترح — يبدأ بخلاصة سطرين، وسأل سؤالاً واحداً عن رقم الكتاب الوارد بدل اختراعه.</p>
+      <p><b>٣) الفرق الملاحَظ:</b> اختفت المجاملات وظهر الهيكل الثابت، وأهمّ من ذلك أن النموذج صار يسأل عند نقص المعلومة بدل أن يخترعها — وهذا وحده يقلّل خطر الهلوسة في المراسلات.</p>
+      <div class="crit"><b>معايير التقييم:</b> خمسة أسطر أو أقل · تغطية الهوية الوظيفية والأسلوب والنبرة · وجود قاعدة تخصّ التعامل مع الأرقام أو نقص المعلومة · مقارنة حقيقية لجوابين على السؤال نفسه لا وصف عام للفرق.</div>
+    </div>
+  </div>
+
+  <!-- HW 2 -->
+  <div class="hw"><div class="hd"><span class="idx">٢</span><h4>قارن بين الأنماط <span class="tool">بسيط</span></h4></div>
+    <p>اطرح سؤالاً واحداً من عملك بثلاثة أنماط: العادي، الموجز، والتفسيري.</p>
+    <div class="deliver"><b>المُسلَّم:</b> جدول من ثلاثة صفوف: النمط · طول الجواب تقريباً · متى تستخدمه في عملك.</div>
+    <div class="qbtns"><button class="btn gold small" onclick="toggleHW(2)">عرض الإجابة النموذجية</button></div>
+    <div class="model" id="hw-md2"><h5>نموذج مُنفَّذ</h5>
+      <p><b>السؤال الموحّد:</b> «ما الفرق بين المسح التفصيلي والمسح الاستطلاعي، وأيّهما يلزم لمشروع طريق داخلي؟»</p>
+      <table class="tbl">
+        <tr><th>النمط</th><th>طول الجواب تقريباً</th><th>متى تستخدمه في عملك</th></tr>
+        <tr><td>العادي</td><td>٢٠٠–٣٠٠ كلمة، فقرتان مع أمثلة</td><td>الاستخدام اليومي: صياغة مذكّرة أو ردّ على استفسار فني معتاد.</td></tr>
+        <tr><td>الموجز</td><td>٥٠–٨٠ كلمة، نقاط مختصرة</td><td>حين تريد جواباً سريعاً على الهاتف أو معلومة تُقحَم في اجتماع جارٍ.</td></tr>
+        <tr><td>التفسيري</td><td>٥٠٠ كلمة فأكثر، مع تفصيل الأسباب والبدائل</td><td>عند إعداد مادة تدريبية، أو تبرير قرار فني أمام لجنة، أو شرح لموظف جديد.</td></tr>
+      </table>
+      <p><b>الخلاصة المستخلصة:</b> النمط ليس مسألة ذوق بل مسألة سياق استعمال. الموجز يوفّر الوقت لكنه يُسقط التحفّظات والاستثناءات، والتفسيري يحميك أمام اللجان لكنه مُرهِق في المراسلة اليومية.</p>
+      <div class="crit"><b>معايير التقييم:</b> السؤال نفسه في الأنماط الثلاثة · تقدير طول واقعي لا رقم اعتباطي · ربط كل نمط بموقف عمل محدّد لا بعبارة عامة · جملة خلاصة تبيّن ما تعلّمته من المقارنة.</div>
+    </div>
+  </div>
+
+  <!-- HW 3 -->
+  <div class="hw"><div class="hd"><span class="idx">٣</span><h4>أصلح أمراً ضعيفاً <span class="tool">بسيط</span></h4></div>
+    <p>خذ الأمر الضعيف: «اكتب لي تقرير»، وأعد صياغته بالقواعد الذهبية الأربع (الموقف · المهمة · الشكل · المثال).</p>
+    <div class="deliver"><b>المُسلَّم:</b> الأمر قبل وبعد، والجوابان، مع تحديد أي قاعدة أحدثت أكبر فرق.</div>
+    <div class="qbtns"><button class="btn gold small" onclick="toggleHW(3)">عرض الإجابة النموذجية</button></div>
+    <div class="model" id="hw-md3"><h5>نموذج مُنفَّذ</h5>
+      <p><b>الأمر قبل:</b> «اكتب لي تقرير».</p>
+      <p><b>الأمر بعد إعادة الصياغة:</b></p>
+      <div class="sample"><b>الموقف والسياق:</b> أنا مسؤول شعبة المسوحات، وأكتب تقريراً شهرياً يُرفع إلى مدير القسم ويُعرض في اجتماع الإدارة.<br>
+      <b>المهمة:</b> اكتب تقرير شهر آب عن سير العمل بالاعتماد على المعطيات التالية: أُنجزت ١٤ مهمة مسح من أصل ١٨، وتأخّرت ٤ بسبب أعطال أجهزة، وتمّ استلام جهازين جديدين بتاريخ ٢٠ آب.<br>
+      <b>القواعد والشكل:</b> صفحة واحدة، أربعة عناوين فرعية (الإنجاز · المعوّقات · الإجراءات المتّخذة · التوصيات)، لغة رسمية موجزة، بلا عبارات مبالغة، ولا تضف أي رقم لم أذكره.<br>
+      <b>المثال:</b> اتبع أسلوب التقرير المرفق لشهر تموز في ترتيب العناوين ونبرة الصياغة.</div>
+      <p><b>الجواب قبل:</b> قالب إنشائي عام عن «أهمية التقارير»، بلا أرقام ولا عناوين، صالح لأي دائرة في العالم — أي غير صالح لأي دائرة.</p>
+      <p><b>الجواب بعد:</b> تقرير بصفحة واحدة بالعناوين الأربعة، مبني على الأرقام المعطاة حصراً، ونبرة مطابقة لتقرير تموز، وجاهز للرفع بعد مراجعة بسيطة.</p>
+      <p><b>القاعدة صاحبة الأثر الأكبر:</b> <mark class="hl">تحديد الموقف والسياق</mark>، لأنها هي التي حدّدت من يكتب ولمن، فتغيّرت النبرة ومستوى التفصيل تلقائياً. وتليها في الأثر «القواعد والشكل» لأنها منعت الاستطراد وقيّدت النموذج بالأرقام المعطاة فقط، وهذا هو الحاجز العملي أمام الهلوسة.</p>
+      <div class="crit"><b>معايير التقييم:</b> ظهور القواعد الأربع صراحةً في الأمر الجديد · وجود معطيات حقيقية لا فراغات · قيد صريح يمنع إضافة أرقام من عند النموذج · تحديد قاعدة واحدة بعينها مع تبرير الاختيار لا مجرد ذكرها.</div>
+    </div>
+  </div>
+
+  <!-- HW 4 -->
+  <div class="hw"><div class="hd"><span class="idx">٤</span><h4>أنشئ مشروعاً لمهمة متكرّرة <span class="tool">متوسط</span></h4></div>
+    <p>اختر مهمة تتكرّر عليك في دائرتك، وأنشئ لها مشروعاً بتعليمات ثابتة وملفّين مرجعيّين على الأقل.</p>
+    <div class="deliver"><b>المُسلَّم:</b> اسم المشروع + نص التعليمات + قائمة الملفات + مثال واحد لناتج خرج منه.</div>
+    <div class="qbtns"><button class="btn gold small" onclick="toggleHW(4)">عرض الإجابة النموذجية</button></div>
+    <div class="model" id="hw-md4"><h5>نموذج مُنفَّذ</h5>
+      <p><b>اسم المشروع:</b> «مراسلات شعبة المسوحات».</p>
+      <p><b>نص التعليمات الثابتة:</b></p>
+      <div class="sample">هذا المشروع مخصّص لصياغة الكتب الرسمية الصادرة عن شعبة المسوحات إلى الأقسام الأخرى.<br>
+      كل كتاب: ثلاث فقرات كحدّ أقصى — الإحاطة، ثم الموضوع، ثم المطلوب والموعد.<br>
+      اعتمد المصطلحات الفنية كما وردت في دليل المصطلحات المرفق، ولا تستبدلها بمرادفات.<br>
+      لا تُدرج أي رقم معاملة أو تاريخ لم أزوّدك به، واترك مكانه قوساً هكذا: (رقم الكتاب).<br>
+      انهِ كل كتاب بصيغة الختام المعتمدة في نماذج الكتب المرفقة.</div>
+      <p><b>الملفات المرجعية (قاعدة المعرفة):</b></p>
+      <ol>
+        <li>نماذج كتب رسمية معتمدة سابقة (٥ كتب) — لتثبيت الأسلوب والختام.</li>
+        <li>دليل المصطلحات الفنية للمسوحات — لتوحيد المفردة.</li>
+        <li>التعميم الإداري الخاص بمواعيد الردّ على المخاطبات — لضبط الموعد المذكور في الكتب.</li>
+      </ol>
+      <p><b>مثال لناتج خرج من المشروع:</b> كتاب موجّه إلى قسم الحاسبة يطلب تزويد الشعبة ببيانات إحداثيات محطة الرصد، صيغ في ثلاث فقرات، بالمصطلحات المعتمدة، وترك موضع رقم الكتاب فارغاً بقوس بدل اختراعه، وأُنجز في أقل من دقيقتين بدل الصياغة اليدوية المعتادة.</p>
+      <p><b>الضوابط المطبَّقة:</b> لم تُرفع أي بيانات مصنّفة سرّية، والكتب تُراجع وتُوقَّع بشرياً قبل الصدور.</p>
+      <div class="crit"><b>معايير التقييم:</b> مهمة متكرّرة حقيقية لا افتراضية · تعليمات مكتوبة كقواعد قابلة للتطبيق لا كوصف عام · ملفّان مرجعيان فأكثر مع تبرير وجود كل ملف · ناتج فعلي مرفق · إشارة إلى تصنيف البيانات والمراجعة البشرية.</div>
+    </div>
+  </div>
+
+  <!-- HW 5 -->
+  <div class="hw"><div class="hd"><span class="idx">٥</span><h4>تحليل بيانات مصغّر <span class="tool">متوسط</span></h4></div>
+    <p>جهّز جدولاً لا يقلّ عن عشرين صفّاً من بيانات <mark class="hl">غير سرّية أو مُخفاة الهوية</mark>، ثم استخرج منه ثلاثة مؤشّرات ورسماً بيانياً واحداً.</p>
+    <div class="deliver"><b>المُسلَّم:</b> الجدول + المؤشّرات الثلاثة + الرسم + جملة تشرح كيف تحقّقت من صحة الأرقام.</div>
+    <div class="qbtns"><button class="btn gold small" onclick="toggleHW(5)">عرض الإجابة النموذجية</button></div>
+    <div class="model" id="hw-md5"><h5>نموذج مُنفَّذ</h5>
+      <p><b>البيانات:</b> جدول من ٢٤ صفّاً لمعاملات واردة خلال شهر، بأعمدة: الرقم التسلسلي · نوع المعاملة · تاريخ الورود · تاريخ الإنجاز · الجهة المنفّذة.</p>
+      <p><b>خطوة إخفاء الهوية (قبل الرفع):</b> حُذف عمودا اسم المواطن ورقم الهاتف نهائياً، واستُبدل بالرقم التسلسلي فقط، فلم يبقَ في الملف ما يدلّ على شخص بعينه.</p>
+      <p><b>المؤشّرات الثلاثة المستخرَجة:</b></p>
+      <table class="tbl">
+        <tr><th>المؤشّر</th><th>القيمة</th><th>ما يعنيه إدارياً</th></tr>
+        <tr><td>متوسط زمن الإنجاز</td><td>٦٫٤ يوم</td><td>مقارنته بالسقف المحدّد في التعميم (٥ أيام) تكشف تجاوزاً بسيطاً يحتاج معالجة.</td></tr>
+        <tr><td>نسبة المعاملات المتأخّرة</td><td>٢٩٪ (٧ من ٢٤)</td><td>ثلثها تقريباً متأخّر — رقم يستدعي تحليل السبب لا مجرد التنبيه.</td></tr>
+        <tr><td>أكثر نوع معاملة تكراراً</td><td>«تصديق مخطط» ٩ معاملات</td><td>أولوية أولى لأي تبسيط إجراءات أو أتمتة.</td></tr>
+      </table>
+      <p><b>الرسم البياني:</b> رسم أعمدة يقارن عدد المعاملات في كل نوع، مع خط أفقي يمثّل السقف الزمني المعتمد — أُنتج داخل أرتيفاكت وحُفظ بصيغة صورة للتقرير.</p>
+      <p><b>كيف تحقّقت من صحة الأرقام:</b> أعدت حساب متوسط زمن الإنجاز يدوياً على عيّنة من ٦ صفوف وطابقته بالنتيجة، وجمعت أعداد الأنواع للتأكّد أن مجموعها ٢٤ صفّاً بالضبط لا أكثر ولا أقل. أي فرق في المجموع كان سيعني أن النموذج أسقط صفوفاً أو كرّرها.</p>
+      <div class="crit"><b>معايير التقييم:</b> عشرون صفّاً فأكثر · إثبات خطوة إخفاء الهوية · مؤشّرات مفيدة إدارياً لا حسابية فقط · رسم واحد مناسب لنوع البيانات · طريقة تحقّق قابلة للتكرار (إعادة حساب عيّنة + مطابقة المجاميع) لا عبارة «تأكّدت من الأرقام».</div>
+    </div>
+  </div>
+
+  <!-- HW 6 -->
+  <div class="hw"><div class="hd"><span class="idx">٦</span><h4>اضبط مهمة مجدولة <span class="tool">متوسط</span></h4></div>
+    <p>اختر عملاً يتكرّر أسبوعياً على الأقل، واضبطه كمهمة مجدولة، وانتظر تشغيلة واحدة على الأقل ثم افحص نتيجتها.</p>
+    <div class="deliver"><b>المُسلَّم:</b> وصف المهمة + وقت التشغيل + دليل من سجلّ التنفيذات + تقييمك لدقّة الناتج.</div>
+    <div class="qbtns"><button class="btn gold small" onclick="toggleHW(6)">عرض الإجابة النموذجية</button></div>
+    <div class="model" id="hw-md6"><h5>نموذج مُنفَّذ</h5>
+      <p><b>وصف المهمة:</b> «اقرأ ملف متابعة المعاملات في مجلّد الشعبة، واستخرج المعاملات التي تجاوزت خمسة أيام دون إنجاز، ثم أرسل لي جدولاً بها مرتّباً من الأقدم إلى الأحدث، مع سطر واحد يذكر عددها الكلي».</p>
+      <p><b>وقت التشغيل والمشغّل:</b> كل يوم أحد الساعة ٧:٣٠ صباحاً — أي قبل بدء الدوام بنصف ساعة ليكون الجدول جاهزاً على المكتب.</p>
+      <p><b>البنية المساندة:</b> المهمة مربوطة بمشروع «متابعة المعاملات» ليأخذ تعليمات الشكل الثابتة منه، وبموصل إلى مجلّد الملفات ليقرأ آخر نسخة من الملف تلقائياً.</p>
+      <p><b>دليل من سجلّ التنفيذات:</b></p>
+      <div class="sample">✅ تشغيلة ناجحة — الأحد ٧:٣٠ — أُنتج جدول بـ ٧ معاملات متأخّرة.<br>
+      ✅ تشغيلة ناجحة — الأحد التالي ٧:٣٠ — أُنتج جدول بـ ٤ معاملات متأخّرة.<br>
+      ⚠️ ملاحظة: التشغيلة الثالثة تأخّرت لأن الملف كان مفتوحاً للتحرير وقت القراءة.</div>
+      <p><b>تقييم دقّة الناتج:</b> طابقتُ الجدول الناتج بالملف الأصلي في أول تشغيلتين فتطابق العدد تماماً. لكن ظهرت مشكلة واحدة: المعاملات المؤجّلة بقرار إداري كانت تُحتسب متأخّرة، فعدّلت الوصف بإضافة قيد: «استثنِ الصفوف التي في عمود الحالة كلمة مؤجّلة». هذا يبيّن أن المهمة المجدولة تحتاج ضبطاً بعد أول تشغيلة لا قبلها.</p>
+      <p><b>الأثر:</b> اختفى عمل يدوي مقداره نحو ٢٠ دقيقة أسبوعياً، وتحوّل دوري من استخراج القائمة إلى اتخاذ قرار بشأنها.</p>
+      <div class="crit"><b>معايير التقييم:</b> مهمة قابلة للأتمتة فعلاً · وقت تشغيل مبرَّر لا اعتباطي · دليل من السجلّ لا ادّعاء · تقييم يذكر خطأ واحداً على الأقل وكيف عُولج · إشارة إلى بقاء القرار بيد الموظف.</div>
+    </div>
+  </div>
+
+  <!-- HW 7 -->
+  <div class="hw"><div class="hd"><span class="idx">٧</span><h4>سياسة استخدام مصغّرة لقسمك <span class="tool">متقدّم</span></h4></div>
+    <p>اكتب وثيقة من صفحة واحدة تجيب على أربعة أسئلة: من يستخدم كلود في القسم؟ في أي مهام تحديداً؟ ما الذي يُمنع رفعه منعاً باتاً؟ ومن يعتمد المخرجات قبل خروجها من الدائرة؟</p>
+    <div class="deliver"><b>المُسلَّم:</b> وثيقة صفحة واحدة، مكتوبة بصيغة قابلة للاعتماد الرسمي لا كمسوّدة نقاش.</div>
+    <div class="qbtns"><button class="btn gold small" onclick="toggleHW(7)">عرض الإجابة النموذجية</button></div>
+    <div class="model" id="hw-md7"><h5>نموذج مُنفَّذ — وثيقة صفحة واحدة</h5>
+      <div class="sample"><b>سياسة استخدام أدوات الذكاء الاصطناعي في شعبة المسوحات</b><br><br>
+      <b>أولاً — من يستخدم:</b> يقتصر الاستخدام على منتسبي الشعبة المصرّح لهم بقرار من مدير القسم، عبر حسابات عمل رسمية حصراً، ويُمنع استخدام الحسابات الشخصية في أي عمل يخصّ الدائرة.<br><br>
+      <b>ثانياً — في أي مهام:</b> صياغة المراسلات والتقارير الداخلية، وتلخيص المحاضر والوثائق غير المصنّفة، وتنظيم البيانات وتحليلها بعد إخفاء الهوية، وإعداد المواد التدريبية. ويُمنع استخدامها في إصدار أي قرار إداري أو فني بصورة مباشرة.<br><br>
+      <b>ثالثاً — ما يُمنع رفعه منعاً باتاً:</b> البيانات المصنّفة سرّية أو خاصة بأمن المنشآت، والبيانات الشخصية للمواطنين أو المنتسبين (الأسماء، أرقام الهواتف، العناوين، أرقام الهوية)، والمستندات ذات الأثر القانوني قبل صدورها، وأي إحداثيات أو مخطّطات تخضع لقيد أمني. وعند الحاجة للتحليل تُخفى الهوية أولاً وتُحذف الحقول الدالّة.<br><br>
+      <b>رابعاً — من يعتمد المخرجات:</b> لا يخرج أي مُخرَج من الشعبة قبل مراجعة الموظف المختصّ وتوقيع رئيس الشعبة. المسؤولية عن دقة المضمون تقع على الموقِّع لا على الأداة، ويُلزم بالتحقّق من كل رقم أو مرجع من مصدره الأصلي.<br><br>
+      <b>خامساً — الضبط التقني:</b> تفعيل «طلب أجهزة موثوقة»، ومراجعة الجلسات النشطة شهرياً، وربط الموصلات بحسابات العمل فقط، وضبط حدود الاستخدام والفوترة بسقف معلوم.<br><br>
+      <b>سادساً — المخالفات:</b> يُعدّ رفع بيانات ممنوعة مخالفة لتعليمات حماية المعلومات، وتُعالج وفق السياقات الإدارية المعتمدة.</div>
+      <div class="crit"><b>معايير التقييم:</b> الإجابة على الأسئلة الأربعة كلها بلا مواربة · صياغة آمرة قابلة للاعتماد لا صياغة نقاشية · قائمة ممنوعات محدّدة لا عبارة «البيانات الحساسة» · تسمية جهة الاعتماد بالمنصب · وجود بند للضبط التقني وبند للمخالفات · ألّا تتجاوز صفحة واحدة.</div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ================= NEXT WEEKS ================= -->
+<section class="sheet" id="p-next" role="tabpanel" aria-labelledby="t-next">
+<div class="sheet-inner">
+  <div class="soon">
+    <div class="clk">🕐</div>
+    <h3>تنزل لاحقاً</h3>
+    <p>محتوى الأسابيع من الثالث إلى الرابع عشر سيُضاف قريباً، وسيُدمج في هذا الملف بالبنية نفسها: شرح مصوّر، مصطلحات، بنك أسئلة، وواجبات.</p>
+    <div class="weeklist">
+      <div>الأسبوع الثالث</div><div>الأسبوع الرابع</div><div>الأسبوع الخامس</div><div>الأسبوع السادس</div>
+      <div>الأسبوع السابع</div><div>الأسبوع الثامن</div><div>الأسبوع التاسع</div><div>الأسبوع العاشر</div>
+      <div>الحادي عشر</div><div>الثاني عشر</div><div>الثالث عشر</div><div>الرابع عشر</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="sheet" id="p-quiz" role="tabpanel" aria-labelledby="t-quiz">
+<div class="sheet-inner">
+  <span class="week-flag">تقويم</span>
+  <h2 class="title">الاختبارات التفاعلية</h2>
+  <p class="lede">بدون حلول جاهزة أمامك: أجب أولاً، ثم تحقّق. كل سؤال موضوعي يعطيك تغذية راجعة فورية وملخّصاً موجزاً للحل الصحيح، وكل سؤال مقالي أو سيناريو يمنحك إجابة نموذجية ومقارنة تحلّل تغطيتك لنقاطها.</p>
+
+  <div class="subtabs" role="tablist" aria-label="أنماط الأسئلة">
+    <button role="tab" aria-selected="true" data-q="q-mcq">اختيار متعدد</button>
+    <button role="tab" aria-selected="false" data-q="q-tf">صح أو خطأ</button>
+    <button role="tab" aria-selected="false" data-q="q-sc">سيناريوهات</button>
+    <button role="tab" aria-selected="false" data-q="q-es">أسئلة مقالية</button>
+  </div>
+
+  <div class="qpane on" id="q-mcq">
+    <div class="scorebar">
+      <span>النتيجة</span><span class="big" id="mcq-score">٠ / ١٠</span>
+      <span class="track"><span class="fill" id="mcq-fill"></span></span>
+      <button class="btn gold small" onclick="resetPane('mcq')">إعادة الاختبار</button>
+    </div>
+    <div id="mcq-list"></div>
+  </div>
+
+  <div class="qpane" id="q-tf">
+    <div class="scorebar">
+      <span>النتيجة</span><span class="big" id="tf-score">٠ / ١٠</span>
+      <span class="track"><span class="fill" id="tf-fill"></span></span>
+      <button class="btn gold small" onclick="resetPane('tf')">إعادة الاختبار</button>
+    </div>
+    <div id="tf-list"></div>
+  </div>
+
+  <div class="qpane" id="q-sc">
+    <div class="note rule"><span class="ic">🧭</span><div><b>كيف تُقيَّم إجابتك؟</b>اكتب إجابتك أولاً، ثم اضغط «قارن إجابتي بالنموذجية» فيحلّل الملف نصّك ويبيّن أي نقاط النموذج غطّيتها وأيها فاتتك، مع نسبة تغطية تقديرية. الحكم النهائي يبقى لك ولمدرّس المادة.</div></div>
+    <div id="sc-list"></div>
+  </div>
+
+  <div class="qpane" id="q-es">
+    <div class="note rule"><span class="ic">🧭</span><div><b>الأسئلة المقالية</b>المطلوب تحليل لا سرد. اكتب بأسلوبك، ثم اعرض الإجابة النموذجية وقارن — التغطية العالية مع مثال من عملك الفعلي هي علامة الإجابة الجيدة.</div></div>
+    <div id="es-list"></div>
+  </div>
+</div>
+</section>
+
+<footer class="sig">
+  مقرر الذكاء الاصطناعي — إعداد المادة العلمية: <b>أ.م.د أمير هادي</b> &nbsp;•&nbsp; التنفيذ التفاعلي: <b>المهندس حسين ياسين حسن</b>
+</footer>
+</div>
+
+<script>
+/* ============ DATA ============ */
+var MCQ=[
+{w:1,q:"النموذج اللغوي الكبير (LLM) يعمل بشكل أساسي عن طريق:",o:["فهم النص فهماً بشرياً حقيقياً","توقّع الكلمة التالية بناءً على أنماط تعلّمها من نصوص سابقة","البحث في الإنترنت لحظياً عن كل إجابة","حفظ كل إجابة سبق أن أعطاها لأي مستخدم"],a:1,
+s:"النموذج لا يفهم ولا يبحث لحظياً؛ هو يتوقّع الكلمة الأنسب التالية اعتماداً على أنماط إحصائية تعلّمها من نصوص التدريب. لذلك تكون مخرجاته مقنعة الصياغة حتى حين تكون خاطئة المضمون."},
+{w:1,q:"«الهلوسة» (Hallucination) في الذكاء الاصطناعي تعني:",o:["توقّف البرنامج عن العمل فجأة","إعطاء إجابة خاطئة بثقة تامة وكأنها صحيحة","طلب البرنامج توضيحاً إضافياً من المستخدم","رفض البرنامج الإجابة على سؤال معيّن"],a:1,
+s:"الهلوسة خطأ في المضمون لا في الشكل: معلومة مختلَقة تُقدَّم بلغة واثقة. العلاج هو التحقّق من كل معلومة حسّاسة من مصدر موثوق قبل اعتمادها."},
+{w:1,q:"أي أداة من أدوات كلود الأنسب لتنظيم ملفاتك وجدولة مهام تتكرّر يومياً تلقائياً؟",o:["كلود شات (Chat)","كلود كوورك (Cowork)","كلود كود (Claude Code)","كلها بنفس القدرة"],a:1,
+s:"كوورك هو واجهة المهام الكبيرة: وصول حقيقي للملفات، عمل بالخلفية، وجدولة تلقائية. الشات للمهام السريعة، والكود للعمل البرمجي."},
+{w:1,q:"حسب «القواعد الذهبية الأربع» لكتابة أمر ناجح، أول خطوة هي:",o:["تقديم مثال","تحديد شكل الإجابة المطلوبة","تحديد الموقف والسياق","تحديد طول الإجابة فقط"],a:2,
+s:"الترتيب: الموقف والسياق ← المهمة بوضوح ← القواعد والشكل ← تقديم مثال. السياق أولاً لأنه يحدّد من أنت ولمن تكتب، وبدونه تكون بقية التفاصيل معلّقة في الفراغ."},
+{w:1,q:"أي نموذج من نماذج كلود هو «الافتراضي» المتوازن لمعظم المهام اليومية؟",o:["هايكو (Haiku)","سونيت (Sonnet)","أوبس (Opus)","لا فرق بين النماذج"],a:1,
+s:"هايكو للسرعة، وأوبس للدقّة العالية في المهام المعقّدة، وسونيت هو التوازن بينهما وهو الخيار الافتراضي لأغلب الأعمال اليومية."},
+{w:2,q:"مهمة في كوورك حالتها «تحتاج ردّك» (Needs input) تعني:",o:["أنها فشلت ويجب حذفها","أنها متوقّفة بانتظار قرار منك لتكمل","أنها اكتملت واعتُمدت","أنها مؤرشفة"],a:1,
+s:"هذه الحالة تعني أن كلود وصل إلى نقطة تحتاج قراراً بشرياً. مهام هذه الحالة هي أول ما تراجعه في يومك لأنها تعطّل بقية سلسلة العمل."},
+{w:2,q:"إعداد «طلب أجهزة موثوقة» (Require trusted devices) وظيفته:",o:["تسريع فتح التطبيق","التحقّق من كل جهاز جديد قبل السماح له ببدء جلسة تصل لملفاتك","تغيير لون الواجهة","زيادة رصيد الاستخدام"],a:1,
+s:"إعداد أمني بالدرجة الأولى: يمنع أي جهاز غير معتمد من بدء جلسة تصل إلى ملفاتك. يُبقى مفعّلاً دائماً في بيئة العمل الرسمي."},
+{w:2,q:"رابط تصدير البيانات (Export data) يصلك:",o:["على بريدك الإلكتروني ويظلّ صالحاً ٢٤ ساعة","داخل المحادثة ويبقى دائماً","برسالة نصّية على هاتفك","لا يمكن تصدير البيانات إطلاقاً"],a:0,
+s:"التصدير يصلك رابط تنزيل على البريد بصلاحية ٢٤ ساعة فقط. المدّة قصيرة عمداً لأن الأرشيف يحوي محادثاتك ومشاريعك كاملة."},
+{w:2,q:"أي خيار في «المهارات» هو الأنسب لموظف مبتدئ يريد بناء مهارة أول مرة؟",o:["Upload skill","Create a skill","Create with Claude","Browse فقط"],a:2,
+s:"Create with Claude يبني المهارة بالحوار: تصفها بالكلام فيسألك أسئلة قليلة ثم يولّدها. أما Create a skill فيتطلّب كتابتها من الصفر، و Upload لاستيراد مهارة جاهزة من غيرك."},
+{w:2,q:"«إعادة الشحن التلقائي» (Auto-reload) في الفوترة تعني:",o:["إعادة تحميل الصفحة تلقائياً","شراء أرصدة استخدام تلقائياً عند اقتراب رصيدك من النفاد","حفظ المحادثات تلقائياً","تحديث التطبيق تلقائياً"],a:1,
+s:"ميزة تمنع توقّف العمل عند نفاد الرصيد، لكنها تصرف مالاً بلا استئذان في كل مرة — لذلك تُفعَّل بوعي بالكلفة وبسقف معلوم."}
+];
+
+var TF=[
+{w:1,q:"النموذج اللغوي الكبير «يفكّر» بنفس طريقة تفكير الإنسان.",a:false,
+s:"خطأ. هو يتوقّع الكلمة التالية إحصائياً؛ التشابه في الشكل اللغوي لا يعني تشابهاً في آلية التفكير."},
+{w:1,q:"يجب دائماً التحقّق من المعلومات الحسّاسة التي يقدّمها الذكاء الاصطناعي من مصدر موثوق.",a:true,
+s:"صحيح. هذه القاعدة الأولى في التعامل الآمن مع الأداة، وهي الحاجز الوحيد أمام أثر الهلوسة."},
+{w:1,q:"«التفكير الممتد» يُفضَّل تفعيله بكل سؤال لأنه لا يكلّف شيئاً إضافياً.",a:false,
+s:"خطأ. التفكير الممتد يستهلك وقتاً ورصيداً أكبر، فيُستعمل للمهام المعقّدة التي تستحقّه لا لكل سؤال."},
+{w:1,q:"نافذة السياق الكبيرة تعني أن كلود يتذكّر كل شيء للأبد حتى بعد إغلاق المحادثة.",a:false,
+s:"خطأ. نافذة السياق تخصّ المحادثة الواحدة ولها حدّ؛ الاستمرارية عبر الجلسات تأتي من المشاريع والتعليمات الدائمة لا من النافذة."},
+{w:1,q:"الإرسال إلى وكلاء فرعيين يساعد على إبقاء المحادثة الأساسية مركّزة.",a:true,
+s:"صحيح. الوكيل الفرعي ينفّذ البحث والاستكشاف بعيداً ويعيد النتيجة النهائية فقط، فلا تتضخّم المحادثة الأساسية بالتفاصيل."},
+{w:2,q:"«ديسباتش» و«كوورك» واجهتان مستقلتان في الشريط الجانبي.",a:true,
+s:"صحيح. كل منهما مدخل قائم بذاته في الشريط الجانبي، ولكل منهما وظيفة مختلفة: كوورك للمهام الكبيرة على ملفاتك، وديسباتش لإرسال مهمة تُنفَّذ بعيداً وتعود بنتيجتها."},
+{w:2,q:"المهمة المؤرشفة تُحذف نهائياً ولا يمكن استرجاعها.",a:false,
+s:"خطأ. الأرشفة إخفاء من القائمة النشطة فقط، والمهمة تبقى قابلة للرجوع إليها. الحذف إجراء آخر مختلف."},
+{w:2,q:"تصنيف حالة الجلسة تلقائياً يُحسب من رصيد استخدام خطتك.",a:true,
+s:"صحيح. التصنيف التلقائي عملية يقوم بها النموذج، وله كلفة تُحتسب من رصيدك — لذلك يمكن إطفاؤه إن لم تكن بحاجته."},
+{w:2,q:"مراجعة الجلسات النشطة إجراء أمني ينبغي تكراره دورياً.",a:true,
+s:"صحيح. أي جهاز أو موقع لا تعرفه في القائمة يعني حساباً مفتوحاً في مكان لا تريده، وكشفه المبكر يقلّل الضرر."},
+{w:2,q:"تفعيل إعدادات الخصوصية يبيح رفع البيانات السرّية للدائرة.",a:false,
+s:"خطأ. الإعدادات تقلّل مخاطر الاستخدام اللاحق للبيانات، لكنها لا تغيّر تصنيف البيانات نفسه. ما هو سرّي لا يُرفع أصلاً."}
+];
+
+var SC=[
+{w:1,t:"موظف بدائرتك كتب لكلود: «اكتب لي كتاباً رسمياً» بدون أي تفاصيل أخرى، وحصل على نتيجة عامة لا تناسب طبيعة عمله. ما الخطأ هنا، وكيف يصحّحه؟",
+p:[
+ {t:"تشخيص الخطأ: أمر عام يفتقر إلى السياق والمعطيات، فأنتج نصّاً عامّاً بالضرورة.",k:["غموض","السياق","عام","تفاصيل","معطيات","ناقص"]},
+ {t:"القاعدة الأولى — الموقف والسياق: يحدّد موقعه الوظيفي واسم الدائرة والجهة المُرسَل إليها.",k:["الموقف","السياق","الدائرة","الوظيفي","الجهة","من انا"]},
+ {t:"القاعدة الثانية — المهمة بوضوح: يعطي المعطيات الفعلية (رقم المعاملة، السبب، الموعد الجديد).",k:["المهمة","المعاملة","السبب","الموعد","المعطيات","الرقم"]},
+ {t:"القاعدة الثالثة — القواعد والشكل: كتاب رسمي بثلاث فقرات، بلا عبارات مبالغة، وبطول محدّد.",k:["الشكل","فقرات","رسمي","القواعد","مبالغه","الطول","التنسيق"]},
+ {t:"القاعدة الرابعة — تقديم مثال: يرفق نموذج كتاب سابق معتمد ليقلّد أسلوبه.",k:["مثال","نموذج","سابق","يرفق"]},
+ {t:"تثبيت الأسلوب مستقبلاً في التعليمات الدائمة أو داخل مشروع، ومراجعة النص قبل التوقيع.",k:["التعليمات الدائمه","مشروع","الدائمه","المراجعه","التوقيع"]}
+]},
+{w:1,t:"مدير يستخدم كلود لتلخيص تقرير طويل، وبعد ٤٠ دقيقة لاحظ أن الإجابات بدأت تفقد دقّتها وتتجاهل تفاصيل ذكرها بالبداية. ما تفسير هذا، وما الإجراء المناسب؟",
+p:[
+ {t:"التفسير: نافذة السياق محدودة، وفي المحادثات الطويلة يفقد النموذج تدريجياً تفاصيل بدايتها.",k:["نافذه","السياق","محدود","يفقد","البدايه","طويله"]},
+ {t:"إعادة تثبيت المعطيات: تلخيص النقاط والقرارات المهمة في رسالة جديدة داخل المحادثة.",k:["تلخيص","تثبيت","اعاده","النقاط","تذكير"]},
+ {t:"بدء محادثة جديدة أو مشروع يحمل الخلاصة والملفات المرجعية بدل الاستمرار في محادثة متضخّمة.",k:["محادثه جديده","مشروع","ملف","جديده"]},
+ {t:"تقسيم التقرير إلى أجزاء ومعالجة كل جزء على حدة ثم دمج الملخّصات.",k:["تقسيم","اجزاء","جزء","مراحل"]},
+ {t:"التحقّق من التفاصيل الحسّاسة بمطابقتها بالتقرير الأصلي قبل الاعتماد.",k:["التحقق","الاصلي","مطابقه","الاعتماد"]}
+]},
+{w:1,t:"موظف اعتمد على رقم مالي أعطاه كلود دون التحقّق منه، وتبيّن لاحقاً أنه غير دقيق. أي مبادئ المحاضرة كان يجب اتّباعه؟",
+p:[
+ {t:"مبدأ افتراض الهلوسة: الإجابة قد تكون خاطئة بثقة حتى يثبت العكس.",k:["الهلوسه","خاطئه","بثقه","افتراض"]},
+ {t:"التحقّق من كل معلومة حسّاسة — والأرقام المالية في مقدّمتها — من مصدر موثوق.",k:["التحقق","حساسه","مصدر","موثوق","الارقام"]},
+ {t:"مطابقة الرقم بالسجل أو المستند الرسمي قبل إدراجه في أي مخرج.",k:["مطابقه","السجل","المستند","الرسمي","قبل"]},
+ {t:"الإشراف البشري: المسؤولية تقع على الموظف الموقّع لا على الأداة.",k:["الاشراف","البشري","المسؤوليه","التوقيع","الموظف"]},
+ {t:"عملياً: رفع الملف المصدري وطلب الاستخراج منه بدل الاعتماد على ذاكرة النموذج.",k:["رفع الملف","المصدر","استخراج","ذاكره"]}
+]},
+{w:2,t:"موظف يفتح ملف الردود كل صباح، يفحصه يدوياً، ويكتب ملخّصاً — عشر دقائق يومياً تضيع. أي واجهة تحلّ له هذا، وكيف يُعدّها؟",
+p:[
+ {t:"الحل: المهام المجدولة (Scheduled runs) من كوورك.",k:["مجدول","scheduled","كوورك","الجدوله","المجدوله"]},
+ {t:"صياغة الطلب: مراجعة الملف كل صباح في ساعة محدّدة وإرسال ملخّص.",k:["صباح","الساعه","يومي","محدد","وقت"]},
+ {t:"إنشاء المشغّل (Trigger) الذي يطلق المهمة، وتحديد مصدر الملف ووجهة المخرج.",k:["المشغل","trigger","الملف","المخرج","البريد"]},
+ {t:"متابعة سجلّ التنفيذات للتأكّد من أن المهمة تعمل ولم تفوّت يوماً.",k:["سجل","التنفيذات","متابعه","تفويت"]},
+ {t:"الأثر: تحوّل الدور من التنفيذ اليدوي إلى المراجعة والقرار، وتوفير الوقت.",k:["مراجعه","قرار","توفير","الوقت","الاثر"]}
+]},
+{w:2,t:"مديرة فتحت «الجلسات النشطة» فوجدت جهازاً وموقعاً لا تعرفهما. ما دلالة ذلك، وما الإجراءات الواجبة فوراً؟",
+p:[
+ {t:"الدلالة: حسابها مفتوح على جهاز غير مصرّح به — احتمال وصول غير مشروع.",k:["اختراق","غير مصرح","مفتوح","حسابها","وصول"]},
+ {t:"إنهاء تلك الجلسة فوراً من قائمة الجلسات النشطة.",k:["انهاء","اغلاق","فورا","الجلسه","تسجيل الخروج"]},
+ {t:"تغيير كلمة المرور وتفعيل التحقّق بخطوتين.",k:["كلمه المرور","تغيير","التحقق","خطوتين"]},
+ {t:"مراجعة الأجهزة الموثوقة وحذف غير المعروف منها، وتفعيل «طلب أجهزة موثوقة».",k:["الاجهزه الموثوقه","حذف","موثوق","require"]},
+ {t:"إبلاغ مسؤول أمن المعلومات في الدائرة ومراجعة ما قد يكون اطُّلع عليه من محادثات وملفات.",k:["ابلاغ","امن","مسؤول","مراجعه المحادثات","تقرير"]},
+ {t:"جعل مراجعة الجلسات النشطة إجراءً أمنياً دورياً لا ردّ فعل.",k:["دوري","اجراء","روتين","دوريا"]}
+]},
+{w:2,t:"موظف يريد أن تبقى مهامه على حاسوب الدائرة ولا تكمل في السحابة بعد إغلاق الجهاز. أي إعداد يستخدم، وما الأثر المترتّب عليه؟",
+p:[
+ {t:"الإعداد: كوورك ← تفعيل «على حاسوبك فقط» (Only on your computer).",k:["only","حاسوبك","كوورك","المحلي","فقط"]},
+ {t:"الأثر المباشر: المهام تبقى على الجهاز وتتوقّف عند إغلاقه ولا تكمل في السحابة.",k:["تتوقف","اغلاق","السحابه","تكمل","تبقى"]},
+ {t:"المقابل: فقدان ميزة العمل بالخلفية وإكمال المهام الطويلة أثناء إغلاق الجهاز.",k:["خلفيه","الطويله","ميزه","مقابل","تفوت"]},
+ {t:"الملاءمة: مناسب للبيانات الحسّاسة وسياسات الدوائر التي تمنع المعالجة السحابية.",k:["حساسه","سريه","سياسه","امان","الدائره"]},
+ {t:"يُستحسن اقترانه بتفعيل «طلب أجهزة موثوقة» لضبط أي جهاز يبدأ الجلسة.",k:["موثوقه","require","اجهزه"]}
+]}
+];
+
+var ES=[
+{w:1,t:"اشرح بأسلوبك الخاص الفرق بين «عقلية اللقطة الواحدة» و«عقلية التكرار»، ومثّل لكل منهما بموقف من عملك اليومي.",
+p:[
+ {t:"اللقطة الواحدة: توقّع إجابة كاملة من أمر واحد، فإمّا تُقبل كما هي أو تُرفض كلّها.",k:["لقطه","مره واحده","امر واحد","دفعه"]},
+ {t:"عقلية التكرار: بناء السياق تدريجياً وتقديم ملاحظات محدّدة بعد كل نتيجة لتحسينها.",k:["التكرار","تدريجي","ملاحظات","تصحيح","خطوه","تحسين"]},
+ {t:"معيار الاختيار: اللقطة الواحدة تكفي للمهام البسيطة والمعروفة، والتكرار ضروري للمهام المعقّدة أو التي لها أسلوب خاص.",k:["بسيطه","معقده","سريعه","معيار","مناسب"]},
+ {t:"مثال لللقطة الواحدة من العمل: صياغة رسالة قصيرة أو تصحيح لغوي.",k:["رساله","قصيره","تصحيح","مثال بسيط"]},
+ {t:"مثال للتكرار من العمل: إعداد تقرير أو دراسة تُبنى على مراحل مع مراجعة كل مرحلة.",k:["تقرير","دراسه","مسوده","مراحل","كتاب"]},
+ {t:"الأثر: التكرار يرفع جودة الناتج ويقلّل زمن المراجعة النهائية رغم أنه يبدو أطول.",k:["جوده","الوقت","المراجعه","الاثر","نتيجه افضل"]}
+]},
+{w:1,t:"ناقش كيف يمكن الاستفادة من أداة «المشاريع» (Projects) بتنظيم عمل دائرة حكومية تتعامل مع نفس نوع المعاملات بشكل متكرّر.",
+p:[
+ {t:"إنشاء مشروع مستقل لكل نوع معاملة، بتعليمات ثابتة تصف الأسلوب والشكل المطلوب.",k:["مشروع","تعليمات","ثابته","نوع","مستقل"]},
+ {t:"رفع الملفات المرجعية: النماذج المعتمدة والتعاميم والقوانين لتكون قاعدة معرفة المشروع.",k:["ملفات","مرجعيه","نماذج","تعاميم","قاعده المعرفه","قوانين"]},
+ {t:"توحيد الصياغة بين الموظفين وتقليل التباين في المخرجات الرسمية.",k:["توحيد","الصياغه","الموظفين","تباين","موحد"]},
+ {t:"اختصار الزمن: لا حاجة لإعادة شرح السياق في كل معاملة جديدة.",k:["الوقت","الزمن","اعاده شرح","سرعه","اختصار"]},
+ {t:"استمرارية المعرفة المؤسسية عند تغيّر الموظفين، لأن الأسلوب مخزون في المشروع لا في ذاكرة شخص.",k:["استمراريه","المؤسسيه","تغير الموظف","معرفه","تسليم"]},
+ {t:"الضوابط: تصنيف البيانات وعدم رفع السرّي، ومراجعة بشرية قبل اعتماد أي مخرج.",k:["سري","تصنيف","مراجعه","بشري","اعتماد","الخصوصيه"]}
+]},
+{w:2,t:"اختر مهمة إدارية متكرّرة في دائرتك واشرح كيف تحوّلها إلى مهمة مجدولة: ماذا تفعل، متى تعمل، وكيف تتحقّق من نتيجتها.",
+p:[
+ {t:"تحديد مهمة متكرّرة بعينها (تقرير أسبوعي، فحص ردود يومي، متابعة معاملات).",k:["اسبوعي","يومي","تقرير","متكرره","متابعه"]},
+ {t:"ماذا تفعل: وصف دقيق للمدخلات والمعالجة والمخرج المطلوب.",k:["مدخلات","مخرج","وصف","خطوات","المطلوب"]},
+ {t:"متى تعمل: تحديد المشغّل والوقت وتكرار التشغيل.",k:["وقت","الساعه","المشغل","trigger","تكرار","موعد"]},
+ {t:"البنية المساندة: مشروع بتعليماته، وموصل إلى مجلّد الملفات إن لزم.",k:["مشروع","موصل","ملفات","تعليمات","مجلد"]},
+ {t:"التحقّق: مراجعة سجلّ التنفيذات ومطابقة الناتج بالمصدر قبل الاعتماد.",k:["سجل","التنفيذات","مطابقه","تحقق","اعتماد"]},
+ {t:"الإشراف البشري: لا تُعمَّم النتيجة تلقائياً بل بعد مراجعة واعتماد.",k:["اشراف","بشري","مراجعه","لا تعمم","توقيع"]},
+ {t:"معيار النجاح: توفير الوقت وثبات شكل المخرج وعدم تفويت أي دورة.",k:["الوقت","ثبات","جوده","مقياس","نجاح"]}
+]},
+{w:2,t:"ناقش الإعدادات التي يجب على دائرة حكومية ضبطها قبل السماح لموظفيها باستخدام كلود في العمل الرسمي، ولماذا كل واحد منها.",
+p:[
+ {t:"الملف الشخصي والتعليمات الدائمة الموحّدة لضمان أسلوب رسمي ثابت لكل الموظفين.",k:["التعليمات","الملف الشخصي","موحد","اسلوب","دائمه"]},
+ {t:"«طلب أجهزة موثوقة» ومراجعة الجلسات النشطة دورياً لمنع الوصول غير المصرّح.",k:["الاجهزه الموثوقه","الجلسات النشطه","مراجعه","وصول","امن"]},
+ {t:"الخصوصية: ضبط التصدير والحذف، وإلزام إخفاء الهوية وتصنيف البيانات قبل الرفع.",k:["الخصوصيه","تصدير","حذف","اخفاء الهويه","تصنيف","سري"]},
+ {t:"القدرات والموصلات: تفعيل ما تحتاجه الدائرة فقط، وربط حسابات عمل رسمية لا شخصية.",k:["القدرات","الموصلات","ربط","تفعيل","حساب"]},
+ {t:"الفوترة والاستخدام: ضبط إعادة الشحن التلقائي ومراقبة الاستهلاك ضمن سقف معلوم.",k:["الفوتره","اعاده الشحن","رصيد","كلفه","استهلاك"]},
+ {t:"خيار «على حاسوبك فقط» للمهام التي تمسّ بيانات لا يجوز خروجها إلى السحابة.",k:["حاسوبك","السحابه","محلي","only"]},
+ {t:"الحوكمة: سياسة استخدام مؤسسي تحدّد من يستخدم ولأي غرض وبأي صلاحية، مع إشراف بشري قبل الاعتماد.",k:["سياسه","حوكمه","اشراف","بشري","صلاحيه","اعتماد"]}
+]}
+];
+
+/* ============ HELPERS ============ */
+function ar(n){var d="٠١٢٣٤٥٦٧٨٩";return String(n).replace(/[0-9]/g,function(c){return d[+c]});}
+function norm(s){
+  return (s||"")
+   .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+   .replace(/[إأآا]/g,"ا").replace(/[ىي]/g,"ي").replace(/ة/g,"ه")
+   .replace(/[ؤئء]/g,"ء").replace(/[^\u0621-\u064Aa-zA-Z0-9\s]/g," ")
+   .toLowerCase().replace(/\s+/g," ").trim();
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function wk(n){return '<span class="wk">أ'+ar(n)+'</span>';}
+
+/* ============ RENDER MCQ ============ */
+var state={mcq:{},tf:{}};
+function buildMCQ(){
+  var h="";
+  MCQ.forEach(function(q,i){
+    h+='<div class="q" id="mcq-q'+i+'">';
+    h+='<div class="qh"><span class="qn">'+ar(i+1)+'</span><span class="qt">'+esc(q.q)+'</span>'+wk(q.w)+'</div>';
+    h+='<div class="opts">';
+    q.o.forEach(function(o,j){
+      h+='<label class="opt" data-i="'+i+'" data-j="'+j+'"><input type="radio" name="mcq'+i+'" value="'+j+'"><span>'+esc(o)+'</span><span class="mk"></span></label>';
+    });
+    h+='</div>';
+    h+='<div class="qbtns"><button class="btn small" onclick="checkMCQ('+i+')">تحقّق من الإجابة</button></div>';
+    h+='<div class="fb" id="mcq-fb'+i+'"></div></div>';
+  });
+  document.getElementById("mcq-list").innerHTML=h;
+  document.querySelectorAll('#mcq-list .opt').forEach(function(el){
+    el.addEventListener('click',function(){
+      var i=el.dataset.i;
+      if(state.mcq[i]&&state.mcq[i].done)return;
+      document.querySelectorAll('#mcq-q'+i+' .opt').forEach(function(o){o.classList.remove('pick')});
+      el.classList.add('pick');
+    });
+  });
+}
+function checkMCQ(i){
+  var q=MCQ[i], sel=document.querySelector('input[name="mcq'+i+'"]:checked');
+  var fb=document.getElementById("mcq-fb"+i);
+  if(!sel){fb.className="fb bad on";fb.innerHTML="اختر إجابة أولاً، ثم تحقّق.";return;}
+  var v=+sel.value, ok=(v===q.a);
+  document.querySelectorAll('#mcq-q'+i+' .opt').forEach(function(o){
+    var j=+o.dataset.j;o.classList.remove('pick');
+    if(j===q.a){o.classList.add('right');o.querySelector('.mk').textContent="✔ الصحيحة";}
+    else if(j===v){o.classList.add('wrong');o.querySelector('.mk').textContent="✘ اختيارك";}
+  });
+  fb.className="fb "+(ok?"good":"bad")+" on";
+  fb.innerHTML=(ok?"<b>إجابة صحيحة.</b>":"<b>إجابة غير صحيحة.</b> الصحيح: "+esc(q.o[q.a])+".")+
+    '<span class="sum"><b>ملخّص الحل:</b> '+esc(q.s)+'</span>';
+  state.mcq[i]={done:true,ok:ok};
+  score('mcq',MCQ.length);
+}
+
+/* ============ RENDER TF ============ */
+function buildTF(){
+  var h="";
+  TF.forEach(function(q,i){
+    h+='<div class="q" id="tf-q'+i+'">';
+    h+='<div class="qh"><span class="qn">'+ar(i+1)+'</span><span class="qt">'+esc(q.q)+'</span>'+wk(q.w)+'</div>';
+    h+='<div class="tfrow">'+
+       '<label class="opt" data-i="'+i+'" data-v="1"><input type="radio" name="tf'+i+'" value="1"><span>صح</span></label>'+
+       '<label class="opt" data-i="'+i+'" data-v="0"><input type="radio" name="tf'+i+'" value="0"><span>خطأ</span></label>'+
+       '</div>';
+    h+='<div class="qbtns"><button class="btn small" onclick="checkTF('+i+')">تحقّق من الإجابة</button></div>';
+    h+='<div class="fb" id="tf-fb'+i+'"></div></div>';
+  });
+  document.getElementById("tf-list").innerHTML=h;
+  document.querySelectorAll('#tf-list .opt').forEach(function(el){
+    el.addEventListener('click',function(){
+      var i=el.dataset.i;
+      if(state.tf[i]&&state.tf[i].done)return;
+      document.querySelectorAll('#tf-q'+i+' .opt').forEach(function(o){o.classList.remove('pick')});
+      el.classList.add('pick');
+    });
+  });
+}
+function checkTF(i){
+  var q=TF[i], sel=document.querySelector('input[name="tf'+i+'"]:checked');
+  var fb=document.getElementById("tf-fb"+i);
+  if(!sel){fb.className="fb bad on";fb.innerHTML="اختر صح أو خطأ أولاً.";return;}
+  var v=(sel.value==="1"), ok=(v===q.a);
+  document.querySelectorAll('#tf-q'+i+' .opt').forEach(function(o){
+    var val=(o.dataset.v==="1");o.classList.remove('pick');
+    if(val===q.a)o.classList.add('right');
+    else if(val===v)o.classList.add('wrong');
+  });
+  fb.className="fb "+(ok?"good":"bad")+" on";
+  fb.innerHTML=(ok?"<b>إجابة صحيحة.</b>":"<b>إجابة غير صحيحة.</b> الصواب: "+(q.a?"صح":"خطأ")+".")+
+    '<span class="sum"><b>ملخّص الحل:</b> '+esc(q.s)+'</span>';
+  state.tf[i]={done:true,ok:ok};
+  score('tf',TF.length);
+}
+function score(k,total){
+  var n=0;for(var i in state[k])if(state[k][i].ok)n++;
+  document.getElementById(k+"-score").textContent=ar(n)+" / "+ar(total);
+  document.getElementById(k+"-fill").style.width=(n/total*100)+"%";
+}
+function resetPane(k){
+  state[k]={};
+  if(k==='mcq')buildMCQ();else buildTF();
+  score(k,k==='mcq'?MCQ.length:TF.length);
+  document.getElementById(k+"-fill").style.width="0%";
+}
+
+/* ============ OPEN QUESTIONS (SC / ES) ============ */
+function buildOpen(list,prefix,mount,label){
+  var h="";
+  list.forEach(function(q,i){
+    h+='<div class="q">';
+    h+='<div class="qh"><span class="qn">'+ar(i+1)+'</span><span class="qt">'+esc(q.t)+'</span>'+wk(q.w)+'</div>';
+    h+='<textarea class="ans" id="'+prefix+'-ta'+i+'" placeholder="اكتب إجابتك هنا بأسلوبك... كلما فصّلت أكثر كانت المقارنة أدقّ."></textarea>';
+    h+='<div class="qbtns">'+
+       '<button class="btn gold small" onclick="showModel(\''+prefix+'\','+i+')">عرض الإجابة النموذجية</button>'+
+       '<button class="btn small" onclick="compare(\''+prefix+'\','+i+')">قارن إجابتي بالنموذجية</button>'+
+       '<button class="btn ghost small" onclick="clearAns(\''+prefix+'\','+i+')">مسح</button>'+
+       '</div>';
+    h+='<div class="model" id="'+prefix+'-md'+i+'"><h5>الإجابة النموذجية</h5><ol>';
+    q.p.forEach(function(p){h+='<li>'+esc(p.t)+'</li>';});
+    h+='</ol></div>';
+    h+='<div class="cmp" id="'+prefix+'-cm'+i+'"></div>';
+    h+='</div>';
+  });
+  document.getElementById(mount).innerHTML=h;
+}
+function showModel(p,i){
+  var el=document.getElementById(p+"-md"+i);
+  el.classList.toggle("on");
+}
+function clearAns(p,i){
+  document.getElementById(p+"-ta"+i).value="";
+  document.getElementById(p+"-cm"+i).classList.remove("on");
+}
+function compare(p,i){
+  var q=(p==='sc'?SC:ES)[i];
+  var txt=norm(document.getElementById(p+"-ta"+i).value);
+  var box=document.getElementById(p+"-cm"+i);
+  if(txt.length<15){
+    box.className="cmp on";
+    box.innerHTML='<span class="verdict">اكتب إجابتك أولاً (جملتان على الأقل) ثم أعد المقارنة.</span>';
+    return;
+  }
+  var hit=0,rows="";
+  q.p.forEach(function(pt){
+    var found=pt.k.some(function(k){return txt.indexOf(norm(k))>-1;});
+    if(found)hit++;
+    rows+='<li><span class="'+(found?'y':'n')+'">'+(found?'✔':'✘')+'</span><span>'+esc(pt.t)+'</span></li>';
+  });
+  var pct=Math.round(hit/q.p.length*100);
+  var verdict = pct>=80?"تغطية ممتازة — إجابتك لامست معظم نقاط النموذج.":
+                pct>=55?"تغطية جيدة — أضف النقاط المؤشّرة بعلامة ✘ لتكتمل.":
+                pct>=30?"تغطية جزئية — راجع الإجابة النموذجية وأعد صياغة إجابتك.":
+                        "تغطية ضعيفة — اعرض الإجابة النموذجية وأعد المحاولة بعد قراءتها.";
+  box.className="cmp on";
+  box.innerHTML='<span class="verdict">نسبة تغطية نقاط النموذج: '+ar(pct)+'٪ ('+ar(hit)+' من '+ar(q.p.length)+')</span>'+
+    '<div class="meter"><i style="width:'+pct+'%"></i></div>'+
+    '<ul class="pts">'+rows+'</ul>'+
+    '<p style="margin:10px 0 0;font-size:.88rem;color:var(--ink-soft)">'+verdict+' هذه المقارنة تقديرية تعتمد على ورود المعاني الأساسية في نصّك، ولا تغني عن تقييم مدرّس المادة.</p>';
+}
+
+function toggleHW(i){
+  var el=document.getElementById("hw-md"+i);
+  var btn=el.previousElementSibling.querySelector("button");
+  el.classList.toggle("on");
+  btn.textContent = el.classList.contains("on") ? "إخفاء الإجابة النموذجية" : "عرض الإجابة النموذجية";
+}
+
+/* ============ TABS ============ */
+document.querySelectorAll('.tabbar button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tabbar button').forEach(function(x){x.setAttribute('aria-selected','false')});
+    document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('on')});
+    b.setAttribute('aria-selected','true');
+    document.getElementById(b.dataset.pane).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+document.querySelectorAll('.subtabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.subtabs button').forEach(function(x){x.setAttribute('aria-selected','false')});
+    document.querySelectorAll('.qpane').forEach(function(s){s.classList.remove('on')});
+    b.setAttribute('aria-selected','true');
+    document.getElementById(b.dataset.q).classList.add('on');
+  });
+});
+
+/* ============ INIT ============ */
+buildMCQ();buildTF();
+buildOpen(SC,'sc','sc-list');
+buildOpen(ES,'es','es-list');
+score('mcq',MCQ.length);score('tf',TF.length);
+</script>
+</body>
+</html>
